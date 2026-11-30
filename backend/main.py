@@ -35,6 +35,7 @@ from backend.routers import (
     reports,
     rules,
     search,
+    tax,
     transactions,
     users as users_router,
 )
@@ -140,6 +141,7 @@ app.include_router(search.router)
 app.include_router(recurring.router)
 app.include_router(checks.router)
 app.include_router(reports.router)
+app.include_router(tax.router)
 app.include_router(users_router.router)
 app.include_router(profile.router)
 app.include_router(password_change.router)

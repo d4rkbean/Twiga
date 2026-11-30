@@ -21,6 +21,7 @@ from backend.formatting import (
     format_date,
     format_date_as,
     format_integer,
+    format_percent,
     format_kilobytes,
     format_plain_amount,
     format_short_date,
@@ -276,6 +277,7 @@ def configure_environment(env: Environment) -> Environment:
     env.filters["short_date"] = format_short_date
     env.filters["plain_amount"] = format_plain_amount
     env.filters["integer"] = format_integer
+    env.filters["percent"] = format_percent
     env.filters["kilobytes"] = format_kilobytes
     env.filters["long_date"] = format_date_long
     env.filters["month_year"] = lambda value: month_label(value.year, value.month)

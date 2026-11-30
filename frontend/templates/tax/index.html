@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_macros/page.html" import page_header %}
+
+{# Cet écran a sa propre action principale (« Calculer ») : « Importer », dans l'en-tête de la coque, passe en secondaire. #}
+{% set demote_import = true %}
+
+{% block title %}{{ _("Simulateur d'impôt — Twiga") }}{% endblock %}
+
+{# Un champ montant : texte (on tape « 1 234,56 »), clavier numérique sur téléphone. #}
+{% macro money(name, label, hint=None, placeholder="0") -%}
+<label class="form-group">
+  <span class="form-label">{{ label }}</span>
+  <input type="text" inputmode="decimal" name="{{ name }}" value="{{ form[name] }}" placeholder="{{ placeholder }}" class="input-base amount-blur" />
+  {% if hint %}<span class="input-hint">{{ hint }}</span>{% endif %}
+</label>
+{%- endmacro %}
+
+{% block content %}
+<main class="flex flex-col gap-4 px-4 pb-8 lg:px-8 lg:py-6">
+  {{ page_header(_("Simulateur d'impôt"), subtitle=_("Estimer l'impôt sur le revenu, l'effet d'un PER et d'un salarié à domicile."), back_href="/settings", back_label=_("Paramètres")) }}
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+
+    <form
+      method="get"
+      action="/tax"
+      hx-get="/tax"
+      hx-target="#tax-result"
+      hx-select="#tax-result"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+      class="flex flex-col gap-4"
+    >
+      <input type="hidden" name="calc" value="1" />
+
+      <section class="card flex flex-col gap-3">
+        <h2 class="text-section-title">{{ _("Foyer") }}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="form-group">
+            <span class="form-label">{{ _("Revenus de l'année") }}</span>
+            <span class="select-field"><select name="year" class="input-base">
+              {% for y in years %}
+              <option value="{{ y }}" {% if form.year == y | string %}selected{% endif %}>{% trans year=y, next=y + 1 %}{{ year }} (impôt payé en {{ next }}){% endtrans %}</option>
+              {% endfor %}
+            </select></span>
+          </label>
+          <label class="form-group">
+            <span class="form-label">{{ _("Situation") }}</span>
+            <span class="select-field"><select name="couple" class="input-base">
+              <option value="couple" {% if form.couple != "single" %}selected{% endif %}>{{ _("Couple (mariés ou pacsés)") }}</option>
+              <option value="single" {% if form.couple == "single" %}selected{% endif %}>{{ _("Personne seule") }}</option>
+            </select></span>
+          </label>
+          <label class="form-group">
+            <span class="form-label">{{ _("Enfants à charge") }}</span>
+            <input type="text" inputmode="numeric" name="children" value="{{ form.children }}" class="input-base" />
+          </label>
+        </div>
+      </section>
+
+      <section class="card flex flex-col gap-3">
+        <h2 class="text-section-title">{{ _("Revenus de l'année") }}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {{ money("s1", _("Salaire net imposable, déclarant 1"), _("Total annuel, avant l'abattement de 10 %%.")) }}
+          {{ money("s2", _("Salaire net imposable, déclarant 2")) }}
+        </div>
+        {{ money("oi", _("Autres revenus nets imposables du foyer"), _("Déjà nets de charges (revenus fonciers, par exemple). Laisser vide s'il n'y en a pas.")) }}
+      </section>
+
+      <section class="card flex flex-col gap-3">
+        <h2 class="text-section-title">{{ _("Plan d'épargne retraite (PER)") }}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {{ money("pc1", _("Plafond disponible, déclarant 1"), _("Sur l'avis d'impôt, rubrique « Plafond épargne retraite », reports compris.")) }}
+          {{ money("pc2", _("Plafond disponible, déclarant 2")) }}
+          {{ money("pp1", _("Versement envisagé, déclarant 1")) }}
+          {{ money("pp2", _("Versement envisagé, déclarant 2")) }}
+        </div>
+        <label class="flex items-center gap-3 min-h-[50px] text-sm text-primary">
+          <input type="checkbox" name="pool" value="1" {% if form.pool %}checked{% endif %} class="w-5 h-5" />
+          <span>{{ _("Mutualiser les plafonds du couple") }}</span>
+        </label>
+      </section>
+
+      <section class="card flex flex-col gap-3">
+        <h2 class="text-section-title">{{ _("Salarié à domicile") }}</h2>
+        {{ money("hs", _("Dépenses de l'année"), _("Salaire net, cotisations et charges comprises, après déduction des aides perçues.")) }}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {{ money("hr", _("Taux du crédit d'impôt (%%)"), _("50 %% aujourd'hui ; un amendement au projet de loi de finances 2027 propose 40 %% pour certaines dépenses.")) }}
+          {{ money("hc", _("Plafond de dépenses"), _("12 000 € de base, davantage dans certains cas (première année, enfants, invalidité).")) }}
+        </div>
+      </section>
+
+      <section class="card flex flex-col gap-3">
+        <h2 class="text-section-title">{{ _("Prélèvement à la source") }}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {{ money("w1", _("Taux, déclarant 1 (%%)"), _("Le taux prélevé chaque mois sur le salaire."), "0") }}
+          {{ money("w2", _("Taux, déclarant 2 (%%)")) }}
+        </div>
+      </section>
+
+      <button type="submit" class="btn btn-primary">{{ icon('receipt-tax', size=18) }} {{ _("Calculer") }}</button>
+    </form>
+
+    {% include "tax/_result.html" %}
+  </div>
+</main>
+{% endblock %}

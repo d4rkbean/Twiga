@@ -8,14 +8,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-15 00:09+0000\n"
+"POT-Creation-Date: 2026-11-30 22:51+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid " (recettes du mois d'avant)."
 msgstr ""
@@ -267,6 +267,10 @@ msgstr ""
 
 #, python-format
 msgid "%(days)s jours"
+msgstr ""
+
+#, python-format
+msgid "%(deduction)s déduits : %(saving)s d'impôt en moins."
 msgstr ""
 
 #, python-format
@@ -1254,7 +1258,17 @@ msgid ""
 msgstr ""
 
 #, python-format
+msgid ""
+"%(unused)s dépassent le plafond disponible : ils ne sont pas déductibles "
+"cette année."
+msgstr ""
+
+#, python-format
 msgid "%(usage_count)s transaction%(v)s"
+msgstr ""
+
+#, python-format
+msgid "%(year)s (impôt payé en %(next)s)"
 msgstr ""
 
 #, python-format
@@ -1376,6 +1390,11 @@ msgstr ""
 msgid "100 %% local"
 msgstr ""
 
+msgid ""
+"12 000 € de base, davantage dans certains cas (première année, enfants, "
+"invalidité)."
+msgstr ""
+
 msgid "12 mois"
 msgstr ""
 
@@ -1383,6 +1402,12 @@ msgid "2. Fixer le cap"
 msgstr ""
 
 msgid "3. Le cap est fixé"
+msgstr ""
+
+#, python-format
+msgid ""
+"50 %% aujourd'hui ; un amendement au projet de loi de finances 2027 "
+"propose 40 %% pour certaines dépenses."
 msgstr ""
 
 msgid "500 caractères au maximum."
@@ -1912,6 +1937,9 @@ msgstr ""
 msgid "Aucun utilisateur."
 msgstr ""
 
+msgid "Aucun versement pris en compte."
+msgstr ""
+
 msgid "Aucun versement régulier"
 msgstr ""
 
@@ -1953,6 +1981,9 @@ msgid "Aucune donnée sur les mois de cette période."
 msgstr ""
 
 msgid "Aucune dépense dans cette recherche."
+msgstr ""
+
+msgid "Aucune dépense saisie."
 msgstr ""
 
 msgid "Aucune dépense sur cette période."
@@ -2067,6 +2098,9 @@ msgstr ""
 msgid "Autres revenus"
 msgstr ""
 
+msgid "Autres revenus nets imposables du foyer"
+msgstr ""
+
 msgid "Autres taxes"
 msgstr ""
 
@@ -2074,6 +2108,9 @@ msgid "Avancement du rituel"
 msgstr ""
 
 msgid "Avant"
+msgstr ""
+
+msgid "Avantage du quotient familial plafonné"
 msgstr ""
 
 #, python-format
@@ -2115,6 +2152,9 @@ msgid "Bandeaux du mois"
 msgstr ""
 
 msgid "Banque"
+msgstr ""
+
+msgid "Barème provisoire"
 msgstr ""
 
 msgid "Basculer entre thème clair et sombre"
@@ -2289,6 +2329,9 @@ msgstr ""
 msgid "Cadeaux"
 msgstr ""
 
+msgid "Calculer"
+msgstr ""
+
 msgid "Cantine et repas au travail"
 msgstr ""
 
@@ -2439,6 +2482,9 @@ msgid ""
 msgstr ""
 
 msgid "Ce que tu sors de l'épargne pour financer ce mois"
+msgstr ""
+
+msgid "Ce que ça change"
 msgstr ""
 
 msgid "Ce qui a été fixé au dernier rituel"
@@ -3074,6 +3120,9 @@ msgstr ""
 msgid "Couleur"
 msgstr ""
 
+msgid "Couple (mariés ou pacsés)"
+msgstr ""
+
 msgid "Courant"
 msgstr ""
 
@@ -3081,6 +3130,9 @@ msgid "Courses"
 msgstr ""
 
 msgid "Courses par rayon — 12 derniers mois"
+msgstr ""
+
+msgid "Crédit d'impôt salarié à domicile"
 msgstr ""
 
 msgid "Créer"
@@ -3398,7 +3450,13 @@ msgid ""
 "compte qui reçoit les virements, ou un montant fixe."
 msgstr ""
 
+msgid "Décote"
+msgstr ""
+
 msgid "Découvrir cet écran ?"
+msgstr ""
+
+msgid "Déduction PER"
 msgstr ""
 
 msgid "Déficit couvert"
@@ -3407,7 +3465,15 @@ msgstr ""
 msgid "Déficit couvert par le prélèvement sur épargne."
 msgstr ""
 
+msgid ""
+"Déjà nets de charges (revenus fonciers, par exemple). Laisser vide s'il "
+"n'y en a pas."
+msgstr ""
+
 msgid "Déjà prélevé ce mois"
+msgstr ""
+
+msgid "Déjà prélevé à la source"
 msgstr ""
 
 msgid "Déjà prélevés ce mois"
@@ -3476,6 +3542,9 @@ msgstr ""
 
 #, python-format
 msgid "Dépenses de %(account)s seulement."
+msgstr ""
+
+msgid "Dépenses de l'année"
 msgstr ""
 
 msgid "Dépenses exceptionnelles"
@@ -3691,6 +3760,9 @@ msgstr ""
 msgid "Enfants"
 msgstr ""
 
+msgid "Enfants à charge"
+msgstr ""
+
 msgid "Enregistrer"
 msgstr ""
 
@@ -3774,6 +3846,21 @@ msgid ""
 msgstr ""
 
 msgid "Est-ce que le foyer épargne ?"
+msgstr ""
+
+msgid ""
+"Estimation indicative, pas un avis d'imposition. Le PER diffère l'impôt :"
+" les sommes retirées seront imposées à la sortie. Ne sont pas pris en "
+"compte : frais réels, réductions d'impôt (dons, investissements), parent "
+"isolé, garde alternée, contribution sur les hauts revenus."
+msgstr ""
+
+msgid ""
+"Estimer l'impôt sur le revenu, l'effet d'un PER et d'un salarié à "
+"domicile."
+msgstr ""
+
+msgid "Estimer l'impôt, un PER, un salarié à domicile"
 msgstr ""
 
 #, python-format
@@ -4018,6 +4105,9 @@ msgid ""
 msgstr ""
 
 msgid "Fournitures scolaires"
+msgstr ""
+
+msgid "Foyer"
 msgstr ""
 
 #, python-format
@@ -4317,6 +4407,16 @@ msgid "Imprévus du mois :"
 msgstr ""
 
 msgid "Imprévus et divers"
+msgstr ""
+
+#, python-format
+msgid "Impôt de %(net)s, dont %(withheld)s déjà prélevé à la source."
+msgstr ""
+
+msgid "Impôt net"
+msgstr ""
+
+msgid "Impôt selon le barème"
 msgstr ""
 
 msgid "Impôt sur le revenu"
@@ -4777,6 +4877,9 @@ msgstr ""
 msgid "Le budget %(name)s est à surveiller, les autres sont dans les clous."
 msgstr ""
 
+msgid "Le calcul"
+msgstr ""
+
 #, python-format
 msgid "Le cap a bougé : le pilier %(pillar)s a dépassé son plan."
 msgstr ""
@@ -4995,6 +5098,9 @@ msgstr ""
 msgid "Le réglage par défaut se change dans les paramètres"
 msgstr ""
 
+msgid "Le résultat apparaît ici"
+msgstr ""
+
 msgid "Le résumé du lot"
 msgstr ""
 
@@ -5033,6 +5139,9 @@ msgstr ""
 msgid ""
 "Le tableau compare chaque pilier au prévu. Clique Essentiel ou Choix pour"
 " voir les catégories derrière."
+msgstr ""
+
+msgid "Le taux prélevé chaque mois sur le salaire."
 msgstr ""
 
 msgid ""
@@ -5111,6 +5220,12 @@ msgid "Les charges fixes"
 msgstr ""
 
 msgid "Les chiffres de la période"
+msgstr ""
+
+#, python-format
+msgid ""
+"Les chiffres des revenus %(year)s viennent du projet de loi de finances, "
+"pas encore voté. Ils seront à mettre à jour à sa promulgation."
 msgstr ""
 
 msgid ""
@@ -5800,6 +5915,9 @@ msgstr ""
 msgid "Moyenne : %(amount)s"
 msgstr ""
 
+msgid "Mutualiser les plafonds du couple"
+msgstr ""
+
 msgid "Mutuelle"
 msgstr ""
 
@@ -6103,6 +6221,9 @@ msgstr ""
 msgid "Où partent les dépenses"
 msgstr ""
 
+msgid "PER"
+msgstr ""
+
 #, python-format
 msgid "Page %(page)s / %(total)s"
 msgstr ""
@@ -6177,6 +6298,9 @@ msgstr ""
 
 #, python-format
 msgid "Partir du plan de %(month)s"
+msgstr ""
+
+msgid "Parts de quotient familial"
 msgstr ""
 
 msgid "Pas assez de données pour afficher le flux financier sur cette période."
@@ -6254,6 +6378,9 @@ msgstr ""
 msgid "Personnalisé"
 msgstr ""
 
+msgid "Personne seule"
+msgstr ""
+
 msgid "Pharmacie"
 msgstr ""
 
@@ -6272,6 +6399,27 @@ msgstr ""
 msgid "Placements"
 msgstr ""
 
+msgid "Plafond de dépenses"
+msgstr ""
+
+msgid "Plafond disponible, déclarant 1"
+msgstr ""
+
+msgid "Plafond disponible, déclarant 2"
+msgstr ""
+
+#, python-format
+msgid ""
+"Plafond encore disponible : %(remaining)s. En le versant en entier, "
+"l'économie serait de %(full)s."
+msgstr ""
+
+msgid "Plafonnement du quotient familial par demi-part"
+msgstr ""
+
+msgid "Plan d'épargne retraite (PER)"
+msgstr ""
+
 msgid "Plan non fixé"
 msgstr ""
 
@@ -6279,6 +6427,9 @@ msgid "Plan tenable"
 msgstr ""
 
 msgid "Plan, cap et charges fixes"
+msgstr ""
+
+msgid "Plancher et plafond de l'abattement de 10 %"
 msgstr ""
 
 msgid "Plus"
@@ -6458,6 +6609,9 @@ msgstr ""
 msgid "Projets — Twiga"
 msgstr ""
 
+msgid "Proposition introuvable"
+msgstr ""
+
 msgid "Propositions, d'un toucher"
 msgstr ""
 
@@ -6480,6 +6634,9 @@ msgid "Prélèvement sur épargne prévu ce mois-ci"
 msgstr ""
 
 msgid "Prélèvement sur épargne."
+msgstr ""
+
+msgid "Prélèvement à la source"
 msgstr ""
 
 msgid "Préparer"
@@ -6836,6 +6993,12 @@ msgstr ""
 msgid "Remettre les piliers à plat"
 msgstr ""
 
+msgid ""
+"Remplis les revenus et ce que tu veux tester (versement PER, salarié à "
+"domicile), puis lance le calcul. Rien n'est enregistré : les chiffres "
+"restent dans l'adresse de la page, pratique pour la mettre en favori."
+msgstr ""
+
 msgid "Renommer ou supprimer"
 msgstr ""
 
@@ -6992,10 +7155,16 @@ msgstr ""
 msgid "Revenir à Mon mois"
 msgstr ""
 
+msgid "Revenu imposable"
+msgstr ""
+
 msgid "Revenu, pas une dépense — exclure de l'écran Budgets"
 msgstr ""
 
 msgid "Revenus"
+msgstr ""
+
+msgid "Revenus de l'année"
 msgstr ""
 
 msgid "Revoir la visite de bienvenue"
@@ -7279,6 +7448,27 @@ msgstr ""
 msgid "Salaire"
 msgstr ""
 
+msgid "Salaire net imposable, déclarant 1"
+msgstr ""
+
+msgid "Salaire net imposable, déclarant 2"
+msgstr ""
+
+msgid ""
+"Salaire net, cotisations et charges comprises, après déduction des aides "
+"perçues."
+msgstr ""
+
+#, python-format
+msgid "Salaires après abattement de 10 %%"
+msgstr ""
+
+msgid "Salarié à domicile"
+msgstr ""
+
+msgid "Sans PER ni salarié"
+msgstr ""
+
 msgid "Sans budget"
 msgstr ""
 
@@ -7364,6 +7554,15 @@ msgstr ""
 msgid "Si le libellé contient"
 msgstr ""
 
+msgid "Simulateur d'impôt"
+msgstr ""
+
+msgid "Simulateur d'impôt — Twiga"
+msgstr ""
+
+msgid "Situation"
+msgstr ""
+
 msgid "Soin de la personne"
 msgstr ""
 
@@ -7386,6 +7585,9 @@ msgid "Solde initial (avant la 1ère opération importée)"
 msgstr ""
 
 msgid "Solde initial (manuel)"
+msgstr ""
+
+msgid "Solde nul"
 msgstr ""
 
 msgid "Solde total"
@@ -7560,6 +7762,11 @@ msgstr ""
 msgid "Sur cet appareil seulement."
 msgstr ""
 
+msgid ""
+"Sur l'avis d'impôt, rubrique « Plafond épargne retraite », reports "
+"compris."
+msgstr ""
+
 #, python-format
 msgid ""
 "Sur les 12 derniers mois : %(amount)s mis de côté, soit %(rate)s des "
@@ -7676,7 +7883,19 @@ msgstr ""
 msgid "Taux d'épargne (période) :"
 msgstr ""
 
+#, python-format
+msgid "Taux du crédit d'impôt (%%)"
+msgstr ""
+
 msgid "Taux épargne"
+msgstr ""
+
+#, python-format
+msgid "Taux, déclarant 1 (%%)"
+msgstr ""
+
+#, python-format
+msgid "Taux, déclarant 2 (%%)"
 msgstr ""
 
 msgid "Taxe foncière"
@@ -7792,6 +8011,10 @@ msgstr ""
 
 #, python-format
 msgid "Total : %(amount)s"
+msgstr ""
+
+#, python-format
+msgid "Total annuel, avant l'abattement de 10 %%."
 msgstr ""
 
 msgid "Total budgété"
@@ -8018,6 +8241,10 @@ msgid "Traiter en masse"
 msgstr ""
 
 msgid "Traiter normalement"
+msgstr ""
+
+#, python-format
+msgid "Tranche marginale : %(marginal)s. Taux moyen d'imposition : %(average)s."
 msgstr ""
 
 #, python-format
@@ -8459,6 +8686,12 @@ msgstr ""
 msgid "Un utilisateur \"%(username)s\" existe déjà."
 msgstr ""
 
+#, python-format
+msgid ""
+"Un versement jusqu'à %(room)s reste économisé à %(rate)s ; au-delà, "
+"chaque euro économise moins."
+msgstr ""
+
 msgid "Un éditeur peut s'en charger."
 msgstr ""
 
@@ -8565,6 +8798,9 @@ msgstr ""
 msgid "Valeur nette %(des)s"
 msgstr ""
 
+msgid "Valeurs estimées par indexation :"
+msgstr ""
+
 msgid "Valider"
 msgstr ""
 
@@ -8572,6 +8808,12 @@ msgid "Valider catégorie"
 msgstr ""
 
 msgid "Valider la proposition"
+msgstr ""
+
+msgid "Versement envisagé, déclarant 1"
+msgstr ""
+
+msgid "Versement envisagé, déclarant 2"
 msgstr ""
 
 #, python-format
@@ -8846,6 +9088,10 @@ msgid "celle proposée"
 msgstr ""
 
 #, python-format
+msgid "crédit d'impôt de %(credit)s, remboursé même si tu n'es pas imposable."
+msgstr ""
+
+#, python-format
 msgid "d'%(label)s"
 msgstr ""
 
@@ -9003,6 +9249,10 @@ msgstr[1] ""
 
 #, python-format
 msgid "il y a %(n)s min"
+msgstr ""
+
+#, python-format
+msgid "impôt de %(tax)s, soit un solde de %(balance)s."
 msgstr ""
 
 msgid "incertaine"
@@ -9336,10 +9586,16 @@ msgstr ""
 msgid "À l'heure"
 msgstr ""
 
+msgid "À payer à la rentrée"
+msgstr ""
+
 msgid "À propos de Twiga"
 msgstr ""
 
 msgid "À ranger"
+msgstr ""
+
+msgid "À recevoir à la rentrée"
 msgstr ""
 
 msgid "À suivre"

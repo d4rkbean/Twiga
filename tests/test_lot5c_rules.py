@@ -29,15 +29,16 @@ def test_a_keyword_counts_the_operations_it_catches(demo):
 def restore_suggestions(demo):
     """"Tout créer" consumes the shared demo's proposals: put them back afterwards."""
     with SessionLocal() as db:
-        before = [(s.keyword, s.category_id, s.occurrences) for s in crud.list_pending_rule_suggestions(db)]
+        before = [(s.id, s.keyword, s.category_id, s.occurrences) for s in crud.list_pending_rule_suggestions(db)]
         rule_ids = {rule.id for rule in db.query(Rule).all()}
     yield
     with SessionLocal() as db:
         for rule in db.query(Rule).filter(Rule.id.notin_(rule_ids)).all():
             db.delete(rule)
         db.query(RuleSuggestion).delete()
-        for keyword, category_id, occurrences in before:
-            db.add(RuleSuggestion(keyword=keyword, category_id=category_id, occurrences=occurrences))
+        for suggestion_id, keyword, category_id, occurrences in before:
+            # Même identifiant qu'avant : d'autres tests s'y réfèrent (demo["suggestion_id"]).
+            db.add(RuleSuggestion(id=suggestion_id, keyword=keyword, category_id=category_id, occurrences=occurrences))
         db.commit()
 
 

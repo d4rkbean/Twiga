@@ -1,0 +1,137 @@
+<div id="tax-result" class="flex flex-col gap-4 min-w-0" aria-live="polite">
+
+  {% if tax_year.provisional %}
+  <section class="card flex flex-col gap-2">
+    <span class="badge badge-warning self-start">{{ _("Barème provisoire") }}</span>
+    <p class="text-sm text-primary">
+      {% trans year=tax_year.income_year %}Les chiffres des revenus {{ year }} viennent du projet de loi de finances, pas encore voté. Ils seront à mettre à jour à sa promulgation.{% endtrans %}
+    </p>
+    {% if tax_year.estimated %}
+    <p class="text-xs text-secondary">
+      {{ _("Valeurs estimées par indexation :") }}
+      {% for label in tax_year.estimated %}{{ label }}{% if not loop.last %}, {% endif %}{% endfor %}.
+    </p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if not simulation %}
+  <section class="card flex flex-col gap-2">
+    <h2 class="text-section-title">{{ _("Le résultat apparaît ici") }}</h2>
+    <p class="text-sm text-secondary">
+      {{ _("Remplis les revenus et ce que tu veux tester (versement PER, salarié à domicile), puis lance le calcul. Rien n'est enregistré : les chiffres restent dans l'adresse de la page, pratique pour la mettre en favori.") }}
+    </p>
+  </section>
+  {% else %}
+  {% set r = simulation.result %}
+
+  <section class="card flex flex-col gap-1">
+    <span class="text-sm text-secondary">
+      {% if r.balance > 0 %}{{ _("À payer à la rentrée") }}{% elif r.balance < 0 %}{{ _("À recevoir à la rentrée") }}{% else %}{{ _("Solde nul") }}{% endif %}
+    </span>
+    <span class="amount-blur text-3xl font-bold tabular-nums text-primary">{{ r.balance | abs | eur }}</span>
+    <p class="text-sm text-secondary">
+      {% trans net=r.net_tax | eur, withheld=r.withheld | eur %}Impôt de {{ net }}, dont {{ withheld }} déjà prélevé à la source.{% endtrans %}
+    </p>
+  </section>
+
+  <section class="card flex flex-col gap-3">
+    <h2 class="text-section-title">{{ _("Le calcul") }}</h2>
+    <dl class="flex flex-col divide-y divide-border text-sm">
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Salaires après abattement de 10 %%") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">{{ r.salaries_after_deduction | eur }}</dd>
+      </div>
+      {% if r.per_deduction > 0 %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Déduction PER") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ r.per_deduction | eur }}</dd>
+      </div>
+      {% endif %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Revenu imposable") }}</dt>
+        <dd class="amount-blur tabular-nums font-semibold text-primary">{{ r.taxable_income | eur }}</dd>
+      </div>
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Parts de quotient familial") }}</dt>
+        <dd class="tabular-nums text-primary">{{ r.parts | string | replace(".0", "") }}</dd>
+      </div>
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">
+          {{ _("Impôt selon le barème") }}
+          {% if r.family_cap_applied %}<span class="block text-xs">{{ _("Avantage du quotient familial plafonné") }}</span>{% endif %}
+        </dt>
+        <dd class="amount-blur tabular-nums text-primary">{{ r.gross_tax | eur }}</dd>
+      </div>
+      {% if r.decote > 0 %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Décote") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ r.decote | eur }}</dd>
+      </div>
+      {% endif %}
+      {% if r.home_help_credit > 0 %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Crédit d'impôt salarié à domicile") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ r.home_help_credit | eur }}</dd>
+      </div>
+      {% endif %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Impôt net") }}</dt>
+        <dd class="amount-blur tabular-nums font-semibold text-primary">{{ r.net_tax | eur }}</dd>
+      </div>
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Déjà prélevé à la source") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ r.withheld | eur }}</dd>
+      </div>
+    </dl>
+    <p class="text-xs text-secondary">
+      {% trans marginal=r.marginal_rate | percent, average=r.average_rate | percent %}Tranche marginale : {{ marginal }}. Taux moyen d'imposition : {{ average }}.{% endtrans %}
+    </p>
+  </section>
+
+  <section class="card flex flex-col gap-3">
+    <h2 class="text-section-title">{{ _("Ce que ça change") }}</h2>
+    <ul class="flex flex-col gap-3 text-sm text-primary">
+      <li>
+        <span class="font-semibold">{{ _("PER") }}</span> —
+        {% if r.per_deduction > 0 %}
+          {% trans saving=simulation.per_saving | eur, deduction=r.per_deduction | eur %}{{ deduction }} déduits : {{ saving }} d'impôt en moins.{% endtrans %}
+        {% else %}
+          {{ _("Aucun versement pris en compte.") }}
+        {% endif %}
+        {% if simulation.per_remaining > 0 %}
+        <span class="block text-secondary">
+          {% trans remaining=simulation.per_remaining | eur, full=simulation.full_ceiling_saving | eur %}Plafond encore disponible : {{ remaining }}. En le versant en entier, l'économie serait de {{ full }}.{% endtrans %}
+        </span>
+        {% endif %}
+        {% if r.per_unused > 0 %}
+        <span class="block text-danger">
+          {% trans unused=r.per_unused | eur %}{{ unused }} dépassent le plafond disponible : ils ne sont pas déductibles cette année.{% endtrans %}
+        </span>
+        {% endif %}
+        {% if simulation.bracket_room is not none and simulation.bracket_room > 0 %}
+        <span class="block text-secondary">
+          {% trans room=simulation.bracket_room | eur, rate=r.marginal_rate | percent %}Un versement jusqu'à {{ room }} reste économisé à {{ rate }} ; au-delà, chaque euro économise moins.{% endtrans %}
+        </span>
+        {% endif %}
+      </li>
+      <li>
+        <span class="font-semibold">{{ _("Salarié à domicile") }}</span> —
+        {% if r.home_help_credit > 0 %}
+          {% trans credit=r.home_help_credit | eur %}crédit d'impôt de {{ credit }}, remboursé même si tu n'es pas imposable.{% endtrans %}
+        {% else %}
+          {{ _("Aucune dépense saisie.") }}
+        {% endif %}
+      </li>
+      <li>
+        <span class="font-semibold">{{ _("Sans PER ni salarié") }}</span> —
+        {% trans tax=simulation.baseline.net_tax | eur, balance=simulation.baseline.balance | eur %}impôt de {{ tax }}, soit un solde de {{ balance }}.{% endtrans %}
+      </li>
+    </ul>
+  </section>
+
+  <p class="text-xs text-secondary">
+    {{ _("Estimation indicative, pas un avis d'imposition. Le PER diffère l'impôt : les sommes retirées seront imposées à la sortie. Ne sont pas pris en compte : frais réels, réductions d'impôt (dons, investissements), parent isolé, garde alternée, contribution sur les hauts revenus.") }}
+  </p>
+  {% endif %}
+</div>

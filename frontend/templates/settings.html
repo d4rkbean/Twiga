@@ -126,6 +126,7 @@
           ("/budgets", "chart-line", _("Budgets"), _("Fixer l'enveloppe de chaque catégorie")),
           ("/recurring", "repeat", _("Abonnements récurrents"), recurring_hint),
           ("/checks", "receipt", _("Chèques & paiements en attente"), checks_hint),
+          ("/tax", "receipt-tax", _("Simulateur d'impôt"), _("Estimer l'impôt, un PER, un salarié à domicile")),
         ] %}
         {% if auth_enabled and is_admin %}
         {% set places = places + [("/users", "users", _("Utilisateurs"), _("Les comptes du foyer et le rôle de chacun"))] %}

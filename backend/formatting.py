@@ -38,6 +38,17 @@ def format_amount_as(value: Decimal, number_format: str, ascii_minus: bool = Fal
     return f"{sign}€{','.join(groups)}.{decimal_part}"
 
 
+def format_percent(value: Decimal, digits: int = 1) -> str:
+    """A rate given as a fraction (0.30) shown as « 30 % » (fr) or « 30% » (en); trailing zeros dropped."""
+    shown = (Decimal(value) * 100).quantize(Decimal(1).scaleb(-digits))
+    text = f"{shown:f}"
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    if current_format() == "fr":
+        return f"{text.replace('.', ',')}{_THIN_SPACE}%"
+    return f"{text}%"
+
+
 def format_integer(value: int) -> str:
     """A whole number with the thousands mark of the chosen format (1 482 or 1,482)."""
     grouped = f"{abs(int(value)):,}".replace(",", _THIN_SPACE if current_format() == "fr" else ",")
