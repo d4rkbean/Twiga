@@ -82,11 +82,47 @@
       </section>
 
       <section class="card flex flex-col gap-3">
-        <h2 class="text-section-title">{{ _("Salarié à domicile") }}</h2>
-        {{ money("hs", _("Dépenses de l'année"), _("Salaire net, cotisations et charges comprises, après déduction des aides perçues.")) }}
+        <h2 class="text-section-title">{{ _("Services à la personne") }}</h2>
+        <p class="text-xs text-secondary">{{ _("Crédit d'impôt : remboursé même si tu n'es pas imposable. Le plafond global comprend les sous-plafonds ci-dessous.") }}</p>
+        {{ money("hs", _("Emploi à domicile (ménage, garde à domicile, soutien scolaire...)"), _("Salaire net, cotisations et charges comprises, après déduction des aides perçues.")) }}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {{ money("gj", _("Petits travaux de jardinage"), _("Retenus jusqu'à 5 000 € par an.")) }}
+          {{ money("gb", _("Petit bricolage"), _("Retenu jusqu'à 500 € par an.")) }}
+          {{ money("gi", _("Assistance informatique à domicile"), _("Retenue jusqu'à 3 000 € par an.")) }}
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {{ money("hr", _("Taux du crédit d'impôt (%%)"), _("50 %% aujourd'hui ; un amendement au projet de loi de finances 2027 propose 40 %% pour certaines dépenses.")) }}
-          {{ money("hc", _("Plafond de dépenses"), _("12 000 € de base, davantage dans certains cas (première année, enfants, invalidité).")) }}
+          {{ money("hc", _("Plafond global de dépenses"), _("12 000 € de base, davantage dans certains cas (première année, enfants, invalidité).")) }}
+        </div>
+      </section>
+
+      <section class="card flex flex-col gap-3">
+        <h2 class="text-section-title">{{ _("Garde d'enfant hors domicile") }}</h2>
+        <p class="text-xs text-secondary">{{ _("Crèche, assistante maternelle : crédit d'impôt de 50 %% des dépenses, jusqu'à 3 500 € par enfant de moins de 6 ans.") }}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {{ money("gk", _("Dépenses de l'année")) }}
+          <label class="form-group">
+            <span class="form-label">{{ _("Enfants de moins de 6 ans concernés") }}</span>
+            <input type="text" inputmode="numeric" name="gn" value="{{ form.gn }}" class="input-base" />
+          </label>
+        </div>
+      </section>
+
+      <section class="card flex flex-col gap-3">
+        <h2 class="text-section-title">{{ _("Dons") }}</h2>
+        <p class="text-xs text-secondary">{{ _("Réduction d'impôt : elle ne peut pas dépasser l'impôt dû, et l'excédent est perdu.") }}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {{ money("d1", _("Dons d'aide aux personnes en difficulté"), _("Réduction de 75 %% jusqu'à 2 000 € de dons, puis 66 %%.")) }}
+          {{ money("d2", _("Autres dons à des organismes d'intérêt général"), _("Réduction de 66 %%, dans la limite de 20 %% du revenu imposable.")) }}
+        </div>
+      </section>
+
+      <section class="card flex flex-col gap-3">
+        <h2 class="text-section-title">{{ _("Autres réductions et crédits") }}</h2>
+        <p class="text-xs text-secondary">{{ _("Frais de scolarité, hébergement en EHPAD, cotisations syndicales... : saisis le montant déjà calculé.") }}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {{ money("ro", _("Autres réductions d'impôt")) }}
+          {{ money("co", _("Autres crédits d'impôt")) }}
         </div>
       </section>
 

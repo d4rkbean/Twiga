@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-30 22:51+0000\n"
+"POT-Creation-Date: 2026-12-01 00:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -81,6 +81,10 @@ msgstr ""
 msgid ""
 "%(amount)s restent à trier : la répartition sera plus fine une fois La "
 "Savane vidée."
+msgstr ""
+
+#, python-format
+msgid "%(amount)s à recevoir"
 msgstr ""
 
 #, python-format
@@ -353,6 +357,12 @@ msgstr ""
 
 #, python-format
 msgid "%(lead)s tu as dépensé %(amount)s."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(lost)s de réduction ne servent à rien : elle ne peut pas dépasser "
+"l'impôt dû."
 msgstr ""
 
 #, python-format
@@ -1017,6 +1027,12 @@ msgstr ""
 
 #, python-format
 msgid "%(ok)s dans la cible · %(warning)s à surveiller · %(danger)s dépassés"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(over)s de dons dépassent 20 %% du revenu imposable : ils ne comptent "
+"pas cette année (reportables cinq ans)."
 msgstr ""
 
 #, python-format
@@ -1783,6 +1799,9 @@ msgstr ""
 msgid "Assez long."
 msgstr ""
 
+msgid "Assistance informatique à domicile"
+msgstr ""
+
 msgid "Assurance auto"
 msgstr ""
 
@@ -2050,6 +2069,9 @@ msgid ""
 "automatiquement."
 msgstr ""
 
+msgid "Aucune réduction obtenue."
+msgstr ""
+
 msgid "Aucune sauvegarde pour l'instant"
 msgstr ""
 
@@ -2092,6 +2114,12 @@ msgstr ""
 msgid "Autres"
 msgstr ""
 
+msgid "Autres crédits d'impôt"
+msgstr ""
+
+msgid "Autres dons à des organismes d'intérêt général"
+msgstr ""
+
 msgid "Autres frais de voyage"
 msgstr ""
 
@@ -2099,6 +2127,12 @@ msgid "Autres revenus"
 msgstr ""
 
 msgid "Autres revenus nets imposables du foyer"
+msgstr ""
+
+msgid "Autres réductions d'impôt"
+msgstr ""
+
+msgid "Autres réductions et crédits"
 msgstr ""
 
 msgid "Autres taxes"
@@ -2940,6 +2974,9 @@ msgstr ""
 msgid "Colonnes"
 msgstr ""
 
+msgid "Combien verser au PER"
+msgstr ""
+
 msgid "Comment Twiga reconnaît le mode"
 msgstr ""
 
@@ -3132,7 +3169,24 @@ msgstr ""
 msgid "Courses par rayon — 12 derniers mois"
 msgstr ""
 
-msgid "Crédit d'impôt salarié à domicile"
+msgid "Coût réel"
+msgstr ""
+
+#, python-format
+msgid ""
+"Crèche, assistante maternelle : crédit d'impôt de 50 %% des dépenses, "
+"jusqu'à 3 500 € par enfant de moins de 6 ans."
+msgstr ""
+
+msgid ""
+"Crédit d'impôt : remboursé même si tu n'es pas imposable. Le plafond "
+"global comprend les sous-plafonds ci-dessous."
+msgstr ""
+
+msgid "Crédit d'impôt garde d'enfant"
+msgstr ""
+
+msgid "Crédit d'impôt services à la personne"
 msgstr ""
 
 msgid "Créer"
@@ -3347,6 +3401,12 @@ msgid ""
 msgstr ""
 
 msgid "Données"
+msgstr ""
+
+msgid "Dons"
+msgstr ""
+
+msgid "Dons d'aide aux personnes en difficulté"
 msgstr ""
 
 msgid "Dons et associations"
@@ -3693,6 +3753,9 @@ msgstr[1] ""
 msgid "Emplacement"
 msgstr ""
 
+msgid "Emploi à domicile (ménage, garde à domicile, soutien scolaire...)"
+msgstr ""
+
 #, python-format
 msgid "En %(month)s :"
 msgstr ""
@@ -3758,6 +3821,9 @@ msgid "Encore à ranger"
 msgstr ""
 
 msgid "Enfants"
+msgstr ""
+
+msgid "Enfants de moins de 6 ans concernés"
 msgstr ""
 
 msgid "Enfants à charge"
@@ -4016,6 +4082,9 @@ msgstr ""
 msgid "Filtres et actions"
 msgstr ""
 
+msgid "Fin de la tranche"
+msgstr ""
+
 msgid ""
 "Fixe ce que tu veux mettre de côté. Une alerte te prévient si le plan ne "
 "tient pas."
@@ -4118,6 +4187,11 @@ msgstr ""
 msgid "Foyer de %(names)s"
 msgstr ""
 
+msgid ""
+"Frais de scolarité, hébergement en EHPAD, cotisations syndicales... : "
+"saisis le montant déjà calculé."
+msgstr ""
+
 msgid "Frais de tenue de compte et cartes"
 msgstr ""
 
@@ -4131,6 +4205,9 @@ msgid "Fusionner"
 msgstr ""
 
 msgid "Fusionner les doublons"
+msgstr ""
+
+msgid "Garde d'enfant hors domicile"
 msgstr ""
 
 msgid "Garde et école"
@@ -4452,6 +4529,11 @@ msgid ""
 "compte ils arrivent et à quel jour ton budget démarre."
 msgstr ""
 
+msgid ""
+"Indique ton plafond disponible (avis d'impôt) pour voir quels versements "
+"sont intéressants."
+msgstr ""
+
 msgid "Indique un montant cible supérieur à 0."
 msgstr ""
 
@@ -4557,6 +4639,12 @@ msgstr ""
 
 #, python-format
 msgid "Jusqu'au %(date)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"Jusqu'à %(room)s versés, chaque euro économise %(rate)s ; au-delà, il "
+"économise moins."
 msgstr ""
 
 msgid "Juste dépassé"
@@ -4928,6 +5016,11 @@ msgstr[1] ""
 msgid ""
 "Le compte, la catégorie, le mode de paiement et une note : tout ce qu'il "
 "faut savoir sur la ligne choisie."
+msgstr ""
+
+msgid ""
+"Le coût réel est le versement moins l'impôt économisé. Le PER diffère "
+"l'impôt : les sommes retirées seront imposées à la sortie."
 msgstr ""
 
 msgid ""
@@ -5924,6 +6017,9 @@ msgstr ""
 msgid "Médecin et spécialistes"
 msgstr ""
 
+msgid "Même avec tout le plafond, il resterait un solde à payer."
+msgstr ""
+
 #, python-format
 msgid "Même montant (%(amount)s) et même rythme chaque mois."
 msgstr ""
@@ -6381,6 +6477,12 @@ msgstr ""
 msgid "Personne seule"
 msgstr ""
 
+msgid "Petit bricolage"
+msgstr ""
+
+msgid "Petits travaux de jardinage"
+msgstr ""
+
 msgid "Pharmacie"
 msgstr ""
 
@@ -6399,7 +6501,11 @@ msgstr ""
 msgid "Placements"
 msgstr ""
 
-msgid "Plafond de dépenses"
+msgid "Plafond complet"
+msgstr ""
+
+#, python-format
+msgid "Plafond disponible : %(ceiling)s."
 msgstr ""
 
 msgid "Plafond disponible, déclarant 1"
@@ -6412,6 +6518,9 @@ msgstr ""
 msgid ""
 "Plafond encore disponible : %(remaining)s. En le versant en entier, "
 "l'économie serait de %(full)s."
+msgstr ""
+
+msgid "Plafond global de dépenses"
 msgstr ""
 
 msgid "Plafonnement du quotient familial par demi-part"
@@ -6534,6 +6643,10 @@ msgid ""
 msgstr ""
 
 msgid "Pour le foyer"
+msgstr ""
+
+#, python-format
+msgid "Pour ramener le solde à zéro, il faut verser environ %(amount)s."
 msgstr ""
 
 #, python-format
@@ -7111,6 +7224,15 @@ msgstr ""
 msgid "Reste à répartir"
 msgstr ""
 
+msgid "Retenu jusqu'à 500 € par an."
+msgstr ""
+
+msgid "Retenue jusqu'à 3 000 € par an."
+msgstr ""
+
+msgid "Retenus jusqu'à 5 000 € par an."
+msgstr ""
+
 msgid "Retire un filtre ou change de période."
 msgstr ""
 
@@ -7331,6 +7453,22 @@ msgstr ""
 msgid "Récemment rapprochés"
 msgstr ""
 
+msgid ""
+"Réduction d'impôt : elle ne peut pas dépasser l'impôt dû, et l'excédent "
+"est perdu."
+msgstr ""
+
+#, python-format
+msgid "Réduction de 66 %%, dans la limite de 20 %% du revenu imposable."
+msgstr ""
+
+#, python-format
+msgid "Réduction de 75 %% jusqu'à 2 000 € de dons, puis 66 %%."
+msgstr ""
+
+msgid "Réductions d'impôt (dons et autres)"
+msgstr ""
+
 msgid "Réel"
 msgstr ""
 
@@ -7463,10 +7601,7 @@ msgstr ""
 msgid "Salaires après abattement de 10 %%"
 msgstr ""
 
-msgid "Salarié à domicile"
-msgstr ""
-
-msgid "Sans PER ni salarié"
+msgid "Sans PER, services ni dons"
 msgstr ""
 
 msgid "Sans budget"
@@ -7494,6 +7629,9 @@ msgid "Sans suggestion"
 msgstr ""
 
 msgid "Sans suggestion, choisis une catégorie."
+msgstr ""
+
+msgid "Sans versement, tu n'as déjà rien à payer à la rentrée."
 msgstr ""
 
 msgid "Santé"
@@ -7539,6 +7677,9 @@ msgstr ""
 msgid "Services en ligne"
 msgstr ""
 
+msgid "Services à la personne"
+msgstr ""
+
 msgid "Session fermée."
 msgstr ""
 
@@ -7581,6 +7722,9 @@ msgstr ""
 msgid "Solde du compte vérifié"
 msgstr ""
 
+msgid "Solde ensuite"
+msgstr ""
+
 msgid "Solde initial (avant la 1ère opération importée)"
 msgstr ""
 
@@ -7591,6 +7735,9 @@ msgid "Solde nul"
 msgstr ""
 
 msgid "Solde total"
+msgstr ""
+
+msgid "Solde à zéro"
 msgstr ""
 
 msgid ""
@@ -8000,6 +8147,9 @@ msgstr ""
 msgid "Ton nom et ton identifiant"
 msgstr ""
 
+msgid "Ton versement"
+msgstr ""
+
 msgid "Top dépenses :"
 msgstr ""
 
@@ -8241,6 +8391,9 @@ msgid "Traiter en masse"
 msgstr ""
 
 msgid "Traiter normalement"
+msgstr ""
+
+msgid "Tranche"
 msgstr ""
 
 #, python-format
@@ -8808,6 +8961,9 @@ msgid "Valider catégorie"
 msgstr ""
 
 msgid "Valider la proposition"
+msgstr ""
+
+msgid "Versement"
 msgstr ""
 
 msgid "Versement envisagé, déclarant 1"
@@ -9403,6 +9559,10 @@ msgid "recettes − dépenses"
 msgstr ""
 
 #, python-format
+msgid "réduction d'impôt de %(saving)s."
+msgstr ""
+
+#, python-format
 msgid "résultat %(amount)s"
 msgstr ""
 
@@ -9647,6 +9807,9 @@ msgstr ""
 
 #, python-format
 msgid "Échéance · %(date)s"
+msgstr ""
+
+msgid "Économie d'impôt"
 msgstr ""
 
 msgid "Écrans de Plus"

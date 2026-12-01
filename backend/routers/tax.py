@@ -21,7 +21,9 @@ _DEFAULTS = {
     "children": "0",
     "s1": "", "s2": "", "oi": "",
     "pc1": "", "pc2": "", "pp1": "", "pp2": "",
-    "hs": "", "hr": "50", "hc": "12000",
+    "hs": "", "hr": "50", "hc": "12000", "gj": "", "gb": "", "gi": "",
+    "gk": "", "gn": "1",
+    "d1": "", "d2": "", "ro": "", "co": "",
     "w1": "", "w2": "",
 }
 
@@ -52,6 +54,15 @@ def _household(values: dict) -> tax.Household:
         home_help_spent=tax.parse_amount(values["hs"]),
         home_help_rate=tax.parse_amount(values["hr"]) / Decimal(100),
         home_help_ceiling=tax.parse_amount(values["hc"]),
+        gardening_spent=tax.parse_amount(values["gj"]),
+        diy_spent=tax.parse_amount(values["gb"]),
+        it_help_spent=tax.parse_amount(values["gi"]),
+        childcare_spent=tax.parse_amount(values["gk"]),
+        childcare_children=max(1, min(int(tax.parse_amount(values["gn"])), 12)),
+        donations_high=tax.parse_amount(values["d1"]),
+        donations_other=tax.parse_amount(values["d2"]),
+        other_reductions=tax.parse_amount(values["ro"]),
+        other_credits=tax.parse_amount(values["co"]),
         withholding_rate_1=tax.parse_amount(values["w1"]),
         withholding_rate_2=tax.parse_amount(values["w2"]),
     )

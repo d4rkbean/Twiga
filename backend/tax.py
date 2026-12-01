@@ -7,13 +7,20 @@ formulaire et ne sont jamais enregistrés.
 Ce que le calcul couvre : abattement de 10 % sur les salaires, déduction des
 versements PER dans la limite du plafond disponible (avec mutualisation entre
 conjoints), quotient familial et son plafonnement, barème progressif, décote,
-crédit d'impôt pour l'emploi d'un salarié à domicile, puis comparaison avec ce
-que le prélèvement à la source a déjà prélevé.
+réductions d'impôt (dons), crédits d'impôt (services à la personne, garde
+d'enfant hors domicile), puis comparaison avec ce que le prélèvement à la
+source a déjà prélevé.
 
-Ce qu'il ne couvre pas (hors périmètre de cette première version) : frais
-réels, revenus fonciers ou de capitaux détaillés, parent isolé, enfants en
-garde alternée, réductions d'impôt (dons, investissements), contribution sur
-les hauts revenus. Les « autres revenus » se saisissent déjà nets.
+Ordre fiscal : impôt du barème, décote, RÉDUCTIONS (jamais au-delà de l'impôt
+dû : l'excédent est perdu), puis CRÉDITS (remboursés quand ils dépassent
+l'impôt).
+
+Ce qu'il ne couvre pas : frais réels, revenus fonciers ou de capitaux
+détaillés, parent isolé, enfants en garde alternée, réductions d'investissement,
+contribution sur les hauts revenus, report sur 5 ans des dons au-delà de la
+limite de 20 % du revenu imposable. Les « autres revenus » se saisissent déjà nets ; les autres
+réductions et crédits (frais de scolarité, EHPAD, cotisations syndicales...)
+se saisissent déjà calculés.
 
 Les paramètres d'une année vivent dans `TAX_YEARS`, clés par ANNÉE DES REVENUS
 (2026 = impôt payé en 2027). Quand une loi de finances change un chiffre, on ne
@@ -23,7 +30,7 @@ touche qu'à cette table.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal
 
 from backend.i18n import lazy_gettext
 
@@ -53,6 +60,19 @@ class TaxYear:
     # Emploi à domicile : taux du crédit d'impôt et plafond de dépenses par défaut.
     home_help_rate: Decimal
     home_help_ceiling: Decimal
+    # Services à la personne : sous-plafonds par activité (compris DANS le plafond global).
+    gardening_ceiling: Decimal
+    diy_ceiling: Decimal
+    it_help_ceiling: Decimal
+    # Garde d'un enfant de moins de 6 ans hors domicile : taux et plafond PAR ENFANT.
+    childcare_rate: Decimal
+    childcare_ceiling_per_child: Decimal
+    # Dons : taux majoré (aide aux personnes en difficulté) et son plafond de dons,
+    # taux courant, et limite en part du revenu imposable.
+    donation_rate_high: Decimal
+    donation_high_ceiling: Decimal
+    donation_rate: Decimal
+    donation_income_share: Decimal
     # Vrai tant que la loi de finances n'est pas promulguée ou qu'un paramètre est estimé.
     provisional: bool
     # Libellés des paramètres estimés (traduits à l'affichage), montrés tels quels à l'écran.
@@ -75,6 +95,16 @@ TAX_YEARS: dict[int, TaxYear] = {
         deduction_max=_d(14555),
         home_help_rate=_d("0.50"),
         home_help_ceiling=_d(12000),
+        gardening_ceiling=_d(5000),
+        diy_ceiling=_d(500),
+        it_help_ceiling=_d(3000),
+        childcare_rate=_d("0.50"),
+        childcare_ceiling_per_child=_d(3500),
+        donation_rate_high=_d("0.75"),
+        donation_rate=_d("0.66"),
+        donation_income_share=_d("0.20"),
+        # 1 000 € jusqu'au 13 octobre 2025, 2 000 € ensuite : on garde le plus prudent.
+        donation_high_ceiling=_d(1000),
         provisional=False,
     ),
     # Revenus 2026, impôt payé en 2027 : projet de loi de finances 2027 (+2,1 %), non voté.
@@ -88,6 +118,15 @@ TAX_YEARS: dict[int, TaxYear] = {
         deduction_max=_d(14861),
         home_help_rate=_d("0.50"),
         home_help_ceiling=_d(12000),
+        gardening_ceiling=_d(5000),
+        diy_ceiling=_d(500),
+        it_help_ceiling=_d(3000),
+        childcare_rate=_d("0.50"),
+        childcare_ceiling_per_child=_d(3500),
+        donation_rate_high=_d("0.75"),
+        donation_rate=_d("0.66"),
+        donation_income_share=_d("0.20"),
+        donation_high_ceiling=_d(2000),
         provisional=True,
         estimated=(
             lazy_gettext("Plafonnement du quotient familial par demi-part"),
@@ -125,6 +164,19 @@ class Household:
     home_help_spent: Decimal = ZERO
     home_help_rate: Decimal | None = None
     home_help_ceiling: Decimal | None = None
+    # Autres services à la personne (même crédit, sous-plafonds par activité).
+    gardening_spent: Decimal = ZERO
+    diy_spent: Decimal = ZERO
+    it_help_spent: Decimal = ZERO
+    # Garde d'enfant(s) de moins de 6 ans hors domicile : dépenses et nombre d'enfants concernés.
+    childcare_spent: Decimal = ZERO
+    childcare_children: int = 1
+    # Dons : à 75 % (aide aux personnes en difficulté) et à 66 % (autres organismes d'intérêt général).
+    donations_high: Decimal = ZERO
+    donations_other: Decimal = ZERO
+    # Autres réductions (limitées à l'impôt) et crédits (remboursables), déjà calculés.
+    other_reductions: Decimal = ZERO
+    other_credits: Decimal = ZERO
     # Prélèvement à la source : taux de chaque déclarant, en pourcentage (7,2 = 7,2 %).
     withholding_rate_1: Decimal = ZERO
     withholding_rate_2: Decimal = ZERO
@@ -143,8 +195,14 @@ class TaxResult:
     family_cap_applied: bool
     decote: Decimal
     tax_after_decote: Decimal
-    home_help_credit: Decimal
-    net_tax: Decimal  # peut être négatif : le crédit d'impôt est remboursé
+    donation_reduction: Decimal  # réduction obtenue (limitée à l'impôt dû)
+    donation_lost: Decimal  # réduction non utilisable faute d'impôt : perdue
+    donation_over_cap: Decimal  # dons au-delà de 20 % du revenu imposable : non pris en compte
+    other_reduction: Decimal
+    home_help_credit: Decimal  # services à la personne (emploi à domicile, jardinage, bricolage, informatique)
+    childcare_credit: Decimal
+    other_credit: Decimal
+    net_tax: Decimal  # peut être négatif : les crédits d'impôt sont remboursés
     withheld: Decimal
     balance: Decimal  # > 0 : à payer à la rentrée ; < 0 : à recevoir
     marginal_rate: Decimal
@@ -201,9 +259,10 @@ def marginal_rate(quotient: Decimal, year: TaxYear) -> Decimal:
 def per_deduction_allowed(household: Household) -> tuple[Decimal, Decimal]:
     """(montant déductible, montant saisi mais sans effet) selon les plafonds disponibles."""
     pay_1 = max(household.per_payment_1, ZERO)
-    pay_2 = max(household.per_payment_2, ZERO)
     ceil_1 = max(household.per_ceiling_1, ZERO)
-    ceil_2 = max(household.per_ceiling_2, ZERO)
+    # Une personne seule n'a pas de second déclarant.
+    pay_2 = max(household.per_payment_2, ZERO) if household.couple else ZERO
+    ceil_2 = max(household.per_ceiling_2, ZERO) if household.couple else ZERO
     paid = pay_1 + pay_2
     if household.couple and household.per_pooled:
         deductible = min(paid, ceil_1 + ceil_2)
@@ -248,11 +307,47 @@ def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxRes
         decote = _round_euro(decote)
     tax_after_decote = gross_tax - decote
 
+    # --- réductions d'impôt : jamais au-delà de l'impôt dû -------------------------------
+    high = max(household.donations_high, ZERO)
+    other = max(household.donations_other, ZERO)
+    donation_base = high + other
+    # Le taux majoré joue d'abord, dans la limite de son plafond de dons. Tout le reste
+    # (dons courants et part des dons « aide aux personnes » au-delà du plafond) est au
+    # taux courant et limité à 20 % du revenu imposable (exemple du BOFIP : 13 000 € de
+    # dons pour 50 000 € de revenu = 75 % x 2 000 + 66 % x 10 000 = 8 100 €).
+    at_high = min(high, year.donation_high_ceiling)
+    ordinary = donation_base - at_high
+    at_other = min(ordinary, taxable * year.donation_income_share)
+    donation_over_cap = ordinary - at_other
+    donation_total = _round_euro(at_high * year.donation_rate_high + at_other * year.donation_rate)
+    other_reduction_wanted = _round_euro(max(household.other_reductions, ZERO))
+    reductions_wanted = donation_total + other_reduction_wanted
+    reductions_used = min(reductions_wanted, tax_after_decote)
+    # La part des dons est servie en premier ; ce qui manque d'impôt est perdu.
+    donation_used = min(donation_total, reductions_used)
+    other_used = reductions_used - donation_used
+    tax_after_reductions = tax_after_decote - reductions_used
+
+    # --- crédits d'impôt : remboursés quand ils dépassent l'impôt ----------------------
     rate = household.home_help_rate if household.home_help_rate is not None else year.home_help_rate
     ceiling = household.home_help_ceiling if household.home_help_ceiling is not None else year.home_help_ceiling
-    credit = _round_euro(min(max(household.home_help_spent, ZERO), max(ceiling, ZERO)) * max(rate, ZERO))
+    services_spent = (
+        max(household.home_help_spent, ZERO)
+        + min(max(household.gardening_spent, ZERO), year.gardening_ceiling)
+        + min(max(household.diy_spent, ZERO), year.diy_ceiling)
+        + min(max(household.it_help_spent, ZERO), year.it_help_ceiling)
+    )
+    credit = _round_euro(min(services_spent, max(ceiling, ZERO)) * max(rate, ZERO))
 
-    net_tax = tax_after_decote - credit
+    childcare_spent = max(household.childcare_spent, ZERO)
+    # Plafond par enfant : sans nombre d'enfants indiqué, on compte un enfant.
+    children_under_six = max(int(household.childcare_children), 1) if childcare_spent > 0 else 0
+    childcare_credit = _round_euro(
+        min(childcare_spent, year.childcare_ceiling_per_child * children_under_six) * year.childcare_rate
+    )
+    other_credit = _round_euro(max(household.other_credits, ZERO))
+
+    net_tax = tax_after_reductions - credit - childcare_credit - other_credit
 
     withheld = _round_euro(
         salary_1 * max(household.withholding_rate_1, ZERO) / HUNDRED
@@ -267,14 +362,21 @@ def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxRes
         parts=parts,
         salaries_after_deduction=salaries,
         per_deduction=per_deduction,
-        per_ceiling_total=max(household.per_ceiling_1, ZERO) + max(household.per_ceiling_2, ZERO),
+        per_ceiling_total=max(household.per_ceiling_1, ZERO)
+        + (max(household.per_ceiling_2, ZERO) if household.couple else ZERO),
         per_unused=unused,
         taxable_income=taxable,
         gross_tax=gross_tax,
         family_cap_applied=cap_applied,
         decote=decote,
         tax_after_decote=tax_after_decote,
+        donation_reduction=donation_used,
+        donation_lost=donation_total - donation_used,
+        donation_over_cap=donation_over_cap,
+        other_reduction=other_used,
         home_help_credit=credit,
+        childcare_credit=childcare_credit,
+        other_credit=other_credit,
         net_tax=net_tax,
         withheld=withheld,
         balance=balance,
@@ -284,16 +386,43 @@ def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxRes
 
 
 @dataclass(frozen=True)
+class PerStep:
+    """Un versement PER possible et ce qu'il change."""
+
+    payment: Decimal
+    saving: Decimal  # impôt économisé par rapport à « aucun versement »
+    cost: Decimal  # coût réel : versement moins économie
+    net_tax: Decimal
+    balance: Decimal
+    marginal_rate: Decimal
+    tag: str | None  # "plafond", "tranche", "solde" ou "choix" ; None pour un palier simple
+
+
+@dataclass(frozen=True)
+class PerPlan:
+    """« Combien verser au PER » : des paliers et les montants remarquables."""
+
+    steps: tuple[PerStep, ...]
+    ceiling_total: Decimal
+    bracket_room: Decimal | None  # versement au-delà duquel on change de tranche
+    zero_balance: Decimal | None  # versement qui ramène le solde à zéro, s'il existe
+    base_marginal_rate: Decimal  # tranche sans aucun versement
+    base_balance: Decimal  # solde sans aucun versement
+
+
+@dataclass(frozen=True)
 class Simulation:
     """Le résultat du scénario saisi, comparé au même foyer sans PER ni salarié."""
 
     result: TaxResult
     baseline: TaxResult
     per_saving: Decimal  # impôt économisé grâce au PER envisagé
-    home_help_saving: Decimal  # crédit d'impôt obtenu
+    home_help_saving: Decimal  # crédit d'impôt « services à la personne » obtenu
+    donation_saving: Decimal  # impôt économisé grâce aux dons
     per_remaining: Decimal  # plafond disponible non utilisé
     full_ceiling_saving: Decimal  # économie si tout le plafond était versé
     bracket_room: Decimal | None  # versement possible avant de changer de tranche, None si hors tranche haute
+    per_plan: PerPlan
 
 
 def _with(household: Household, **changes) -> Household:
@@ -302,15 +431,103 @@ def _with(household: Household, **changes) -> Household:
     return Household(**values)
 
 
+def _per_split(household: Household, amount: Decimal) -> dict:
+    """Répartit un versement total entre les deux déclarants (sans effet si les plafonds sont mutualisés)."""
+    if household.couple and household.per_pooled:
+        return {"per_payment_1": amount, "per_payment_2": ZERO}
+    first = min(amount, max(household.per_ceiling_1, ZERO))
+    return {"per_payment_1": first, "per_payment_2": amount - first if household.couple else ZERO}
+
+
+def _round_to_fifty(value: Decimal) -> Decimal:
+    return (value / 50).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * 50
+
+
+def per_plan(household: Household, income_year: int = DEFAULT_YEAR) -> PerPlan:
+    """Quels versements PER valent le coup : paliers du plafond, fin de tranche, solde à zéro."""
+    base = _with(household, per_payment_1=ZERO, per_payment_2=ZERO)
+    none = compute_tax(base, income_year)
+    ceiling = none.per_ceiling_total
+    if ceiling <= 0:
+        return PerPlan((), ZERO, None, None, none.marginal_rate, none.balance)
+
+    def at(amount: Decimal) -> TaxResult:
+        return compute_tax(_with(base, **_per_split(base, amount)), income_year)
+
+    bracket_room: Decimal | None = None
+    if none.marginal_rate > 0:
+        lower = ZERO
+        for limit, _rate in none.year.brackets:
+            if limit is None or none.taxable_income / none.parts <= limit:
+                break
+            lower = limit
+        bracket_room = max(none.taxable_income - lower * none.parts, ZERO)
+
+    zero_balance: Decimal | None = None
+    if none.balance > 0 and at(ceiling).balance <= 0:
+        low, high = ZERO, ceiling
+        while high - low > 1:
+            middle = ((low + high) / 2).to_integral_value(rounding=ROUND_FLOOR)
+            if at(middle).balance > 0:
+                low = middle
+            else:
+                high = middle
+        zero_balance = high
+
+    whole = lambda value: value.to_integral_value(rounding=ROUND_FLOOR)  # noqa: E731
+    wanted: dict[Decimal, str | None] = {}
+    for share in (Decimal("0.25"), Decimal("0.5"), Decimal("0.75")):
+        wanted[min(_round_to_fifty(ceiling * share), ceiling)] = None
+    wanted[whole(ceiling)] = "plafond"
+    if bracket_room is not None and 0 < bracket_room < ceiling:
+        wanted[whole(bracket_room)] = "tranche"
+    if zero_balance is not None:
+        wanted[zero_balance] = "solde"
+    chosen = max(household.per_payment_1, ZERO) + (max(household.per_payment_2, ZERO) if household.couple else ZERO)
+    if 0 < chosen <= ceiling:
+        wanted[whole(chosen)] = wanted.get(whole(chosen)) or "choix"
+
+    steps = []
+    for amount in sorted(a for a in wanted if a > 0):
+        result = at(amount)
+        saving = none.net_tax - result.net_tax
+        steps.append(
+            PerStep(
+                payment=amount,
+                saving=saving,
+                cost=amount - saving,
+                net_tax=result.net_tax,
+                balance=result.balance,
+                marginal_rate=result.marginal_rate,
+                tag=wanted[amount],
+            )
+        )
+    return PerPlan(
+        steps=tuple(steps),
+        ceiling_total=ceiling,
+        bracket_room=bracket_room,
+        zero_balance=zero_balance,
+        base_marginal_rate=none.marginal_rate,
+        base_balance=none.balance,
+    )
+
+
 def simulate(household: Household, income_year: int = DEFAULT_YEAR) -> Simulation:
     result = compute_tax(household, income_year)
     baseline = compute_tax(
-        _with(household, per_payment_1=ZERO, per_payment_2=ZERO, home_help_spent=ZERO),
+        _with(
+            household,
+            per_payment_1=ZERO, per_payment_2=ZERO,
+            home_help_spent=ZERO, gardening_spent=ZERO, diy_spent=ZERO, it_help_spent=ZERO,
+            childcare_spent=ZERO, donations_high=ZERO, donations_other=ZERO,
+        ),
         income_year,
     )
-    # Le PER seul : même foyer sans salarié, pour isoler son effet.
+    # Le PER seul : même foyer sans PER, pour isoler son effet.
     without_per = compute_tax(_with(household, per_payment_1=ZERO, per_payment_2=ZERO), income_year)
     per_saving = without_per.net_tax - result.net_tax
+    without_donations = compute_tax(_with(household, donations_high=ZERO, donations_other=ZERO), income_year)
+    donation_saving = without_donations.net_tax - result.net_tax
 
     ceiling_total = result.per_ceiling_total
     per_remaining = max(ceiling_total - result.per_deduction, ZERO)
@@ -342,10 +559,12 @@ def simulate(household: Household, income_year: int = DEFAULT_YEAR) -> Simulatio
         result=result,
         baseline=baseline,
         per_saving=per_saving,
-        home_help_saving=result.home_help_credit,
+        home_help_saving=result.home_help_credit + result.childcare_credit,
+        donation_saving=donation_saving,
         per_remaining=per_remaining,
         full_ceiling_saving=full_saving,
         bracket_room=room,
+        per_plan=per_plan(household, income_year),
     )
 
 
