@@ -37,6 +37,8 @@ from backend.models import (
     RecurringPattern,
     Rule,
     RuleSuggestion,
+    TaxMonthEntry,
+    TaxYearSettings,
     Transaction,
 )
 
@@ -191,6 +193,29 @@ def _cap_entry_fields(row: dict) -> dict:
     }
 
 
+def _optional_decimal(value) -> Decimal | None:
+    return None if value is None else _parse_decimal(value)
+
+
+def _tax_year_settings_fields(row: dict) -> dict:
+    return {
+        "year": row["year"],
+        "params": row.get("params") or {},
+        "updated_at": _parse_datetime(row.get("updated_at")) or datetime.utcnow(),
+    }
+
+
+def _tax_month_entry_fields(row: dict) -> dict:
+    return {
+        "year": row["year"],
+        "month": row["month"],
+        "person": row["person"],
+        "net_taxable": _optional_decimal(row.get("net_taxable")),
+        "rate": _optional_decimal(row.get("rate")),
+        "withheld_cumul": _optional_decimal(row.get("withheld_cumul")),
+    }
+
+
 def _rule_fields(row: dict) -> dict:
     return {
         "keyword": row["keyword"],
@@ -258,6 +283,8 @@ _SECTIONS: list[tuple[str, type, callable]] = [
     ("rule_suggestions", RuleSuggestion, _rule_suggestion_fields),
     ("recurring_patterns", RecurringPattern, _recurring_pattern_fields),
     ("pending_checks", PendingCheck, _pending_check_fields),
+    ("tax_year_settings", TaxYearSettings, _tax_year_settings_fields),
+    ("tax_month_entries", TaxMonthEntry, _tax_month_entry_fields),
     ("import_logs", ImportLog, _import_log_fields),
 ]
 

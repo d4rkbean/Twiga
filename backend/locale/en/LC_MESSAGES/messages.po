@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Twiga\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-01 00:01+0000\n"
+"POT-Creation-Date: 2026-12-01 12:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -557,6 +557,10 @@ msgid "%(n)s mode de paiement."
 msgid_plural "%(n)s modes de paiement."
 msgstr[0] "%(n)s payment mode."
 msgstr[1] "%(n)s payment modes."
+
+#, python-format
+msgid "%(n)s mois"
+msgstr "%(n)s month(s)"
 
 #, python-format
 msgid "%(n)s opération"
@@ -1219,10 +1223,6 @@ msgid "%(usage_count)s transaction%(v)s"
 msgstr "%(usage_count)s transaction%(v)s"
 
 #, python-format
-msgid "%(year)s (impôt payé en %(next)s)"
-msgstr "%(year)s (tax paid in %(next)s)"
-
-#, python-format
 msgid "(%(existing_account_count)s existants)"
 msgstr "(%(existing_account_count)s existing)"
 
@@ -1643,6 +1643,9 @@ msgstr "Undo the last one"
 
 msgid "Année"
 msgstr "Year"
+
+msgid "Année des revenus"
+msgstr "Income year"
 
 msgid "Année précédente"
 msgstr "Previous year"
@@ -2994,6 +2997,12 @@ msgstr "Ctrl+K searches for a transaction, a category or a project."
 msgid "Cuisiner pour deux repas à la fois"
 msgstr "Cook for two meals at once"
 
+msgid "Cumul"
+msgstr "Cumulative"
+
+msgid "Cumul impôt"
+msgstr "Tax to date"
+
 msgid "D'après les droits de l'application."
 msgstr "From the rights of the application."
 
@@ -3555,6 +3564,9 @@ msgstr "Dependent children"
 msgid "Enregistrer"
 msgstr "Save"
 
+msgid "Enregistrer cette année"
+msgstr "Save this year"
+
 msgid "Enregistrer l'affichage"
 msgstr "Save the display"
 
@@ -3569,6 +3581,9 @@ msgstr "Save my display"
 
 msgid "Enregistrer un paiement émis"
 msgstr "Record an issued payment"
+
+msgid "Enregistré. Tu peux compléter cette année chaque mois."
+msgstr "Saved. You can complete this year month by month."
 
 msgid "Ensuite"
 msgstr "Next"
@@ -3641,6 +3656,9 @@ msgstr "Estimate income tax and the effect of a PER and a home employee."
 
 msgid "Estimer l'impôt, un PER, un salarié à domicile"
 msgstr "Estimate tax, a PER, a home employee"
+
+msgid "Estimé"
+msgstr "Estimated"
 
 #, python-format
 msgid "Et %(n)s autre à décider : un éditeur s'en charge."
@@ -4633,6 +4651,14 @@ msgstr "The pencil changes the name and the icon, the bin deletes the mode. Oper
 msgid "Le crayon change le nom, le type ou le solde initial. La corbeille supprime le compte, après confirmation."
 msgstr "The pencil changes the name, the type or the initial balance. The bin deletes the account, after you confirm."
 
+#, python-format
+msgid "Le cumul de la fiche (%(month)s) est de %(declared)s, le calcul donne %(computed)s : vérifie les nets et les taux saisis."
+msgstr "The payslip's cumulative figure (%(month)s) is %(declared)s, the calculation gives %(computed)s: check the net amounts and rates you entered."
+
+#, python-format
+msgid "Le cumul de la fiche (%(month)s, %(amount)s) correspond au calcul."
+msgstr "The payslip's cumulative figure (%(month)s, %(amount)s) matches the calculation."
+
 msgid "Le degré de confiance"
 msgstr "The confidence level"
 
@@ -4805,8 +4831,8 @@ msgstr "Each account's balance comes from the initial balance and the imported o
 msgid "Le tableau compare chaque pilier au prévu. Clique Essentiel ou Choix pour voir les catégories derrière."
 msgstr "The table compares each pillar to the plan. Click Needs or Wants to see the categories behind."
 
-msgid "Le taux prélevé chaque mois sur le salaire."
-msgstr "The rate withheld from the salary each month."
+msgid "Le taux prélevé chaque mois sur le salaire. Ignoré si la paie est saisie mois par mois."
+msgstr "The rate withheld from the salary each month. Ignored if pay is entered month by month."
 
 msgid "Le texte et les boutons gardent leur taille : seul l'espace entre les éléments change."
 msgstr "Text and buttons keep their size: only the space between elements changes."
@@ -5220,6 +5246,9 @@ msgstr "Now"
 msgid "Maison et loisirs"
 msgstr "Home and leisure"
 
+msgid "Manquant"
+msgstr "Missing"
+
 msgid "Marquer ces opérations comme imprévues (« Le Cap ») ?"
 msgstr "Mark these transactions as unexpected (“Le Cap”)?"
 
@@ -5386,6 +5415,10 @@ msgstr "Current month, last month, 90 days or your own dates: the whole Panorama
 msgid "Mois précédent"
 msgstr "Previous month"
 
+#, python-format
+msgid "Mois sautés avant le dernier mois saisi, comptés à 0 : %(names)s."
+msgstr "Months skipped before the last month entered, counted as 0: %(names)s."
+
 msgid "Mois suivant"
 msgstr "Next month"
 
@@ -5551,6 +5584,16 @@ msgstr "Net"
 #, python-format
 msgid "Net : %(net)s. Touche une ligne pour l'ouvrir."
 msgstr "Net: %(net)s. Touch a line to open it."
+
+msgid "Net imposable"
+msgstr "Net taxable"
+
+#, python-format
+msgid "Net imposable de l'année : %(amount)s."
+msgstr "Net taxable for the year: %(amount)s."
+
+msgid "Net imposable de la fiche de paie et taux de prélèvement du mois. Le « cumul impôt » de la fiche est facultatif : il sert à vérifier la saisie. Un mois sans taux reprend celui du précédent, et les mois à venir sont estimés comme le dernier mois saisi."
+msgstr "Net taxable pay from the payslip and the month's withholding rate. The payslip's \"tax to date\" figure is optional: it is used to check what you entered. A month without a rate takes the previous month's, and upcoming months are estimated like the last month entered."
 
 msgid "Nom"
 msgstr "Name"
@@ -5829,6 +5872,10 @@ msgstr "Next page"
 
 msgid "Pages"
 msgstr "Pages"
+
+#, python-format
+msgid "Paie mois par mois, déclarant %(n)s"
+msgstr "Pay month by month, taxpayer %(n)s"
 
 msgid "Paiement"
 msgstr "Payment"
@@ -6194,6 +6241,13 @@ msgstr "Previous"
 msgid "Préférences"
 msgstr "Preferences"
 
+msgid "Prélevé"
+msgstr "Withheld"
+
+#, python-format
+msgid "Prélevé jusqu'au dernier mois saisi (%(month)s) : %(amount)s."
+msgstr "Withheld up to the last month entered (%(month)s): %(amount)s."
+
 msgid "Prélèvement"
 msgstr "Direct debit"
 
@@ -6208,6 +6262,10 @@ msgstr "Savings withdrawal."
 
 msgid "Prélèvement à la source"
 msgstr "Withholding at source"
+
+#, python-format
+msgid "Prélèvement à la source, déclarant %(n)s"
+msgstr "Withholding at source, taxpayer %(n)s"
 
 msgid "Préparer"
 msgstr "Prepare"
@@ -6538,8 +6596,8 @@ msgstr "Put back in La Savane (not validated)"
 msgid "Remettre les piliers à plat"
 msgstr "Reset the pillars"
 
-msgid "Remplis les revenus et ce que tu veux tester (versement PER, salarié à domicile), puis lance le calcul. Rien n'est enregistré : les chiffres restent dans l'adresse de la page, pratique pour la mettre en favori."
-msgstr "Fill in the income and what you want to test (PER payment, home employee), then run the calculation. Nothing is saved: the figures stay in the page address, handy for bookmarking it."
+msgid "Remplis les revenus et ce que tu veux tester (versement PER, salarié à domicile), puis lance le calcul. « Enregistrer cette année » garde la paie mois par mois et les réglages pour les compléter plus tard ; sans enregistrer, les chiffres restent dans l'adresse de la page."
+msgstr "Fill in the income and what you want to test (PER payment, home employee), then run the calculation. \"Save this year\" keeps the monthly pay and the settings so you can complete them later; without saving, the figures stay in the page address."
 
 msgid "Renommer ou supprimer"
 msgstr "Rename or delete"
@@ -6706,6 +6764,10 @@ msgstr "Income, not an expense — exclude from the Budgets screen"
 
 msgid "Revenus"
 msgstr "Income"
+
+#, python-format
+msgid "Revenus %(year)s, impôt payé en %(next)s."
+msgstr "%(year)s income, tax paid in %(next)s."
 
 msgid "Revenus de l'année"
 msgstr "Income for the year"
@@ -7229,6 +7291,9 @@ msgstr "Delete this project"
 msgid "Supprimer ce projet ?"
 msgstr "Delete this project?"
 
+msgid "Supprimer ce qui est enregistré pour cette année ?"
+msgstr "Delete what is saved for this year?"
+
 msgid "Supprimer cette ligne"
 msgstr "Delete this line"
 
@@ -7250,6 +7315,9 @@ msgstr "Permanently delete the account \"%(name)s\"?"
 
 msgid "Supprimer définitivement les opérations sélectionnées ? Cette action est irréversible."
 msgstr "Permanently delete the selected transactions? This action cannot be undone."
+
+msgid "Supprimer l'année"
+msgstr "Delete this year"
 
 #, python-format
 msgid "Supprimer l'utilisateur %(username)s ? Cette action est irréversible."
@@ -7289,6 +7357,10 @@ msgstr "Out of %(planned)s planned — %(real)s received to date"
 
 msgid "Sur cet appareil seulement."
 msgstr "On this device only."
+
+#, python-format
+msgid "Sur l'année, en estimant les mois à venir comme le dernier mois saisi : %(amount)s."
+msgstr "Over the year, estimating upcoming months like the last month entered: %(amount)s."
 
 msgid "Sur l'avis d'impôt, rubrique « Plafond épargne retraite », reports compris."
 msgstr "On the tax notice, \"Plafond épargne retraite\" line, carry-overs included."
@@ -7378,6 +7450,13 @@ msgstr "Type an amount, or step it by 10, 50 or 100 EUR."
 
 msgid "Tape un mot, par exemple loyer, sauvegarde ou une langue : les cartes qui ne correspondent pas se cachent."
 msgstr "Type a word, such as rent, backup or a language: the cards that do not match are hidden."
+
+msgid "Taux"
+msgstr "Rate"
+
+#, python-format
+msgid "Taux (%%)"
+msgstr "Rate (%%)"
 
 msgid "Taux d'épargne"
 msgstr "Savings rate"
@@ -7526,8 +7605,8 @@ msgid "Total : %(amount)s"
 msgstr "Total: %(amount)s"
 
 #, python-format
-msgid "Total annuel, avant l'abattement de 10 %%."
-msgstr "Annual total, before the 10%% allowance."
+msgid "Total annuel, avant l'abattement de 10 %%. Ignoré si la paie est saisie mois par mois."
+msgstr "Annual total, before the 10%% allowance. Ignored if pay is entered month by month."
 
 msgid "Total budgété"
 msgstr "Total budgeted"
@@ -9260,4 +9339,16 @@ msgstr "≥ 90 %%"
 
 #~ msgid "Sans PER ni salarié"
 #~ msgstr "Without PER or employee"
+
+#~ msgid "%(year)s (impôt payé en %(next)s)"
+#~ msgstr "%(year)s (tax paid in %(next)s)"
+
+#~ msgid "Le taux prélevé chaque mois sur le salaire."
+#~ msgstr "The rate withheld from the salary each month."
+
+#~ msgid "Remplis les revenus et ce que tu veux tester (versement PER, salarié à domicile), puis lance le calcul. Rien n'est enregistré : les chiffres restent dans l'adresse de la page, pratique pour la mettre en favori."
+#~ msgstr "Fill in the income and what you want to test (PER payment, home employee), then run the calculation. Nothing is saved: the figures stay in the page address, handy for bookmarking it."
+
+#~ msgid "Total annuel, avant l'abattement de 10 %%."
+#~ msgstr "Annual total, before the 10%% allowance."
 

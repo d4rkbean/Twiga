@@ -2,7 +2,7 @@
 
 Tout est en `Decimal` (jamais de float) et rien ne sort de la machine : les
 règles fiscales sont dans ce fichier, les chiffres du foyer arrivent par le
-formulaire et ne sont jamais enregistrés.
+formulaire (ce qui est enregistré par année vit dans `crud.py`, pas ici).
 
 Ce que le calcul couvre : abattement de 10 % sur les salaires, déduction des
 versements PER dans la limite du plafond disponible (avec mutualisation entre
@@ -180,6 +180,10 @@ class Household:
     # Prélèvement à la source : taux de chaque déclarant, en pourcentage (7,2 = 7,2 %).
     withholding_rate_1: Decimal = ZERO
     withholding_rate_2: Decimal = ZERO
+    # Montant déjà prélevé sur l'année (somme des mois, voir `person_year`) : quand il
+    # est connu, il remplace « salaire × taux », qui suppose un taux unique sur douze mois.
+    withheld_1: Decimal | None = None
+    withheld_2: Decimal | None = None
 
 
 @dataclass(frozen=True)
@@ -211,6 +215,10 @@ class TaxResult:
 
 def _round_euro(value: Decimal) -> Decimal:
     return value.quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+
+
+def _round_cents(value: Decimal) -> Decimal:
+    return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
 def parts_count(couple: bool, children: int) -> Decimal:
@@ -349,10 +357,17 @@ def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxRes
 
     net_tax = tax_after_reductions - credit - childcare_credit - other_credit
 
-    withheld = _round_euro(
-        salary_1 * max(household.withholding_rate_1, ZERO) / HUNDRED
-        + salary_2 * max(household.withholding_rate_2, ZERO) / HUNDRED
+    withheld_1 = (
+        max(household.withheld_1, ZERO)
+        if household.withheld_1 is not None
+        else salary_1 * max(household.withholding_rate_1, ZERO) / HUNDRED
     )
+    withheld_2 = (
+        max(household.withheld_2, ZERO)
+        if household.withheld_2 is not None
+        else salary_2 * max(household.withholding_rate_2, ZERO) / HUNDRED
+    )
+    withheld = _round_euro(withheld_1 + withheld_2)
     balance = net_tax - withheld
     total_income = salaries + max(household.other_income, ZERO)
     average = (tax_after_decote / total_income) if total_income > 0 else ZERO
@@ -565,6 +580,105 @@ def simulate(household: Household, income_year: int = DEFAULT_YEAR) -> Simulatio
         full_ceiling_saving=full_saving,
         bracket_room=room,
         per_plan=per_plan(household, income_year),
+    )
+
+
+# --- Suivi mensuel du prélèvement à la source -------------------------------
+
+MONTHS = range(1, 13)
+
+
+@dataclass(frozen=True)
+class MonthInput:
+    """Ce qui est saisi pour un mois : net imposable, taux (en %) et cumul de la fiche de paie."""
+
+    net: Decimal | None = None
+    rate: Decimal | None = None
+    cumul: Decimal | None = None
+
+
+@dataclass(frozen=True)
+class MonthLine:
+    month: int
+    net: Decimal
+    rate: Decimal
+    withheld: Decimal
+    cumul_withheld: Decimal
+    # "actual" : saisi · "estimate" : recopié du dernier mois saisi · "missing" : trou, compté à 0
+    kind: str
+    cumul_declared: Decimal | None = None
+
+
+@dataclass(frozen=True)
+class PersonYear:
+    lines: tuple[MonthLine, ...]
+    net_total: Decimal
+    withheld_total: Decimal
+    # Total des mois réellement saisis, sans la projection.
+    net_actual: Decimal
+    withheld_actual: Decimal
+    entered: int
+    last_entered: int | None
+    missing: tuple[int, ...]
+    # Dernier mois où la fiche indique un cumul : (mois, cumul de la fiche, cumul calculé).
+    check: tuple[int, Decimal, Decimal] | None
+
+
+def person_year(months: dict[int, MonthInput], project: bool = True) -> PersonYear:
+    """Un déclarant sur l'année : douze lignes, le prélevé de chaque mois et les totaux.
+
+    Un mois sans taux reprend celui du mois précédent. Les mois après le dernier mois saisi
+    sont estimés comme lui (`project`) ; un mois sauté avant lui compte 0 et est signalé.
+    """
+    entered = [m for m in MONTHS if months.get(m) is not None and months[m].net is not None]
+    last = max(entered) if entered else None
+    lines: list[MonthLine] = []
+    rate = ZERO
+    last_net = last_rate = ZERO
+    running_all = running_actual = ZERO
+    missing: list[int] = []
+    check = None
+    for month in MONTHS:
+        entry = months.get(month) or MonthInput()
+        if entry.net is not None:
+            if entry.rate is not None:
+                rate = max(entry.rate, ZERO)
+            net, kind = max(entry.net, ZERO), "actual"
+            last_net, last_rate = net, rate
+        elif last is not None and month > last and project:
+            net, rate, kind = last_net, last_rate, "estimate"
+        else:
+            net, kind = ZERO, "missing"
+            if last is not None and month < last:
+                missing.append(month)
+        withheld = _round_cents(net * rate / HUNDRED)
+        running_all += withheld
+        if kind == "actual":
+            running_actual += withheld
+        lines.append(
+            MonthLine(
+                month=month,
+                net=net,
+                rate=rate,
+                withheld=withheld,
+                cumul_withheld=running_all,
+                kind=kind,
+                cumul_declared=entry.cumul,
+            )
+        )
+        if entry.cumul is not None and kind == "actual":
+            check = (month, entry.cumul, running_actual)
+    actual = [line for line in lines if line.kind == "actual"]
+    return PersonYear(
+        lines=tuple(lines),
+        net_total=sum((line.net for line in lines), ZERO),
+        withheld_total=sum((line.withheld for line in lines), ZERO),
+        net_actual=sum((line.net for line in actual), ZERO),
+        withheld_actual=sum((line.withheld for line in actual), ZERO),
+        entered=len(entered),
+        last_entered=last,
+        missing=tuple(missing),
+        check=check,
     )
 
 

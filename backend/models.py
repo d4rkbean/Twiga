@@ -3,7 +3,20 @@ from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Index, Integer, Numeric, String, Text, false
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.database import Base
@@ -525,3 +538,41 @@ class ImportLog(Base):
     lines: Mapped[int] = mapped_column(Integer, default=0)
     duplicates: Mapped[int] = mapped_column(Integer, default=0)
     imported: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class TaxYearSettings(Base):
+    """Simulateur d'impôt : les réglages du foyer pour une année de revenus.
+
+    Une ligne par année. `params` garde les champs du formulaire tels qu'ils ont été
+    saisis (texte : enfants, plafonds PER, dons, services à la personne...) — un champ
+    de plus dans le simulateur n'impose donc pas de migration. Les salaires et le
+    prélèvement de chaque mois, eux, sont dans `TaxMonthEntry`.
+    """
+
+    __tablename__ = "tax_year_settings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    year: Mapped[int] = mapped_column(Integer, unique=True)
+    params: Mapped[dict] = mapped_column(JSON, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class TaxMonthEntry(Base):
+    """Simulateur d'impôt : un mois de paie d'un déclarant.
+
+    `net_taxable` est le net imposable du mois, `rate` le taux de prélèvement à la
+    source appliqué ce mois-là (en %), `withheld_cumul` le « cumul impôt » lu sur la
+    fiche de paie, qui sert à vérifier la saisie. Tout est facultatif : on complète
+    mois après mois.
+    """
+
+    __tablename__ = "tax_month_entries"
+    __table_args__ = (UniqueConstraint("year", "month", "person", name="uq_tax_month_entry"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    year: Mapped[int] = mapped_column(Integer, index=True)
+    month: Mapped[int] = mapped_column(Integer)
+    person: Mapped[int] = mapped_column(Integer)  # 1 ou 2 : déclarant 1 ou 2
+    net_taxable: Mapped[Decimal | None] = mapped_column(Numeric(15, 2), nullable=True)
+    rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    withheld_cumul: Mapped[Decimal | None] = mapped_column(Numeric(15, 2), nullable=True)

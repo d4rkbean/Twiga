@@ -2,6 +2,8 @@
 
 from decimal import Decimal as D
 
+import pytest
+
 from backend import tax
 from backend.tax import Household, compute_tax, parse_amount, parts_count, salary_deduction, simulate, tax_year
 from tests.test_lot5c_settings import page_of, text_of  # noqa: F401  (helpers)
@@ -288,3 +290,166 @@ def test_the_page_survives_nonsense(clients):
     html = page_of(clients, "viewer", "/tax?calc=1&year=abc&s1=%3Cscript%3E&children=-4&hr=zzz&couple=x")
     assert 'value="<script>' not in html and "&lt;script&gt;" in html  # la saisie est échappée
     assert "Le calcul" in text_of(html)
+
+
+# --- le suivi mensuel du prélèvement ------------------------------------------
+
+
+def _paid(*rows):
+    """rows : (mois, net, taux, cumul) -> saisie d'un déclarant."""
+    return {m: tax.MonthInput(net=D(n), rate=None if r is None else D(r), cumul=None if c is None else D(c))
+            for m, n, r, c in rows}
+
+
+def test_each_month_is_withheld_at_its_own_rate():
+    year = tax.person_year(_paid((1, 3000, "2.4", None), (2, 3000, None, None), (3, 3000, "7.2", None)), project=False)
+    assert [line.withheld for line in year.lines[:3]] == [D("72.00"), D("72.00"), D("216.00")]
+    assert year.withheld_actual == D("360.00")
+    assert year.net_actual == D(9000)
+
+
+def test_the_months_to_come_are_estimated_like_the_last_one():
+    year = tax.person_year(_paid((1, 3000, "2.4", None), (2, 4000, "5", None)))
+    assert year.last_entered == 2 and year.entered == 2
+    assert [line.kind for line in year.lines[:3]] == ["actual", "actual", "estimate"]
+    assert year.lines[11].net == D(4000) and year.lines[11].rate == D(5)
+    assert year.net_total == D(7000) + 10 * D(4000)
+    assert year.withheld_actual == D("272.00")
+    assert year.withheld_total == D("272.00") + 10 * D("200.00")
+
+
+def test_a_skipped_month_counts_for_nothing_and_is_reported():
+    year = tax.person_year(_paid((1, 3000, "10", None), (3, 3000, "10", None)))
+    assert year.missing == (2,)
+    assert year.lines[1].kind == "missing" and year.lines[1].net == 0
+
+
+def test_the_cumul_of_the_payslip_checks_the_entries():
+    # 749,71 € cumulés à fin août au taux de 2,4 %, puis 7,2 % : le cas réel qui a motivé la fonction.
+    rows = [(m, "3904.7", "2.4", None) for m in range(1, 8)] + [(8, "3904.9", "2.4", "749.71")]
+    year = tax.person_year(_paid(*rows))
+    month, declared, computed = year.check
+    assert month == 8 and declared == D("749.71")
+    assert abs(computed - declared) <= D("1.00")
+
+
+def test_a_year_without_entries_is_empty():
+    year = tax.person_year({})
+    assert year.entered == 0 and year.last_entered is None and year.net_total == 0 and year.check is None
+
+
+def test_the_amount_withheld_replaces_the_single_rate():
+    base = Household(salary_1=D(45000), withholding_rate_1=D(10))
+    assert compute_tax(base, 2026).withheld == D(4500)
+    exact = Household(salary_1=D(45000), withholding_rate_1=D(10), withheld_1=D("1655.47"))
+    assert compute_tax(exact, 2026).withheld == D(1655)
+    assert compute_tax(exact, 2026).balance == compute_tax(exact, 2026).net_tax - D(1655)
+
+
+# --- l'enregistrement par année -----------------------------------------------
+
+from backend import crud  # noqa: E402
+from backend.database import SessionLocal  # noqa: E402
+
+_SAVE_FORM = {
+    "year": "2025", "calc": "1", "couple": "couple", "children": "1", "pool": "1",
+    "pc1": "17860", "pc2": "18741", "pp1": "2000", "hr": "50", "hc": "12000", "gn": "1",
+    "n1_1": "3 905", "r1_1": "2,4", "n1_2": "3905", "n1_9": "3145", "r1_9": "7,2", "c1_9": "1202.59",
+    "n2_1": "2800", "r2_1": "5", "w1": "7,2",
+}
+
+
+@pytest.fixture
+def clean_tax_years(demo):
+    def wipe():
+        with SessionLocal() as db:
+            for item in crud.list_tax_years(db):
+                crud.delete_tax_year(db, item["year"])
+    wipe()
+    yield
+    wipe()
+
+
+def test_saving_a_year_keeps_the_settings_and_the_months(clients, clean_tax_years):
+    response = clients["editor"].post("/tax/save", data=_SAVE_FORM)
+    assert response.status_code == 303 and response.headers["location"] == "/tax?year=2025&saved=1"
+    with SessionLocal() as db:
+        params, months = crud.get_tax_year(db, 2025)
+    assert params["children"] == "1" and params["pc1"] == "17860" and params["pool"] == "1"
+    assert months[1][1].net == D("3905") and months[1][1].rate == D("2.4")
+    assert months[1][9].cumul == D("1202.59")
+    assert months[2][1].net == D(2800)
+    assert 3 not in months[1]  # un mois laissé vide n'est pas enregistré
+
+
+def test_saving_again_replaces_the_year(clients, clean_tax_years):
+    clients["admin"].post("/tax/save", data=_SAVE_FORM)
+    clients["admin"].post("/tax/save", data={"year": "2025", "calc": "1", "n1_5": "100"})
+    with SessionLocal() as db:
+        _params, months = crud.get_tax_year(db, 2025)
+    assert list(months[1]) == [5] and months[2] == {}
+
+
+def test_the_page_opens_on_what_was_saved(clients, clean_tax_years):
+    clients["editor"].post("/tax/save", data=_SAVE_FORM)
+    html = page_of(clients, "viewer", "/tax?year=2025")
+    assert 'name="n1_9" value="3145"' in html
+    assert 'name="r1_1" value="2.4"' in html
+    assert 'name="pc1" value="17860"' in html
+    text = text_of(html)
+    assert "Prélèvement à la source, déclarant 1" in text
+    # Mars à août ne sont pas saisis : le calcul ne retrouve pas le cumul de la fiche, et le dit.
+    assert "Le cumul de la fiche (Septembre) est de" in text
+    assert "Mois sautés avant le dernier mois saisi, comptés à 0 : Mars, Avril, Mai, Juin, Juillet, Août" in text
+
+
+def test_the_address_wins_over_what_was_saved_to_try_a_scenario(clients, clean_tax_years):
+    clients["editor"].post("/tax/save", data=_SAVE_FORM)
+    html = page_of(clients, "viewer", "/tax?year=2025&calc=1&pc1=99")
+    assert 'name="pc1" value="99"' in html and 'name="n1_9" value=""' in html
+
+
+def test_each_year_has_its_own_data(clients, clean_tax_years):
+    clients["editor"].post("/tax/save", data=_SAVE_FORM)
+    html = page_of(clients, "viewer", "/tax?year=2026")
+    assert 'name="n1_9" value=""' in html
+    assert 'href="/tax?year=2025"' in html and "9 mois" not in html.replace("1 mois", "")
+
+
+def test_only_editors_save_and_only_admins_delete(clients, clean_tax_years):
+    assert clients["viewer"].post("/tax/save", data=_SAVE_FORM).status_code == 403
+    assert clients["editor"].post("/tax/save", data=_SAVE_FORM).status_code == 303
+    assert clients["editor"].post("/tax/2025/delete").status_code == 403
+    assert clients["admin"].post("/tax/2025/delete").status_code == 303
+    with SessionLocal() as db:
+        assert crud.get_tax_year(db, 2025) is None
+
+
+def test_saving_through_htmx_redirects_the_whole_page(clients, clean_tax_years):
+    response = clients["editor"].post("/tax/save", data=_SAVE_FORM, headers={"HX-Request": "true"})
+    assert response.status_code == 200 and response.headers["HX-Redirect"] == "/tax?year=2025&saved=1"
+
+
+def test_the_monthly_figures_replace_the_annual_salary(clients, clean_tax_years):
+    clients["editor"].post("/tax/save", data=_SAVE_FORM)
+    html = page_of(clients, "viewer", "/tax?year=2025")
+    # 10 mois à 3 905 puis 3 145 : les salaires annuels et le taux unique ne servent plus.
+    assert "Net imposable de l'année" in text_of(html)
+
+
+def test_the_tax_data_survives_a_backup_and_a_restore(clients, clean_tax_years):
+    from backend.export import build_full_export
+    from backend.restore import restore_from_export
+
+    clients["editor"].post("/tax/save", data=_SAVE_FORM)
+    with SessionLocal() as db:
+        backup = build_full_export(db)
+    assert {row["year"] for row in backup["tax_year_settings"]} == {2025}
+    assert len(backup["tax_month_entries"]) == 4
+    with SessionLocal() as db:
+        crud.delete_tax_year(db, 2025)
+    with SessionLocal() as db:
+        restore_from_export(db, backup, {})
+    with SessionLocal() as db:
+        params, months = crud.get_tax_year(db, 2025)
+    assert params["pc1"] == "17860" and months[1][9].rate == D("7.2") and months[1][9].cumul == D("1202.59")

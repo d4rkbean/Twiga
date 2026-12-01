@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-01 00:01+0000\n"
+"POT-Creation-Date: 2026-12-01 12:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -580,6 +580,10 @@ msgid "%(n)s mode de paiement."
 msgid_plural "%(n)s modes de paiement."
 msgstr[0] ""
 msgstr[1] ""
+
+#, python-format
+msgid "%(n)s mois"
+msgstr ""
 
 #, python-format
 msgid "%(n)s opération"
@@ -1284,10 +1288,6 @@ msgid "%(usage_count)s transaction%(v)s"
 msgstr ""
 
 #, python-format
-msgid "%(year)s (impôt payé en %(next)s)"
-msgstr ""
-
-#, python-format
 msgid "(%(existing_account_count)s existants)"
 msgstr ""
 
@@ -1729,6 +1729,9 @@ msgid "Annuler la dernière"
 msgstr ""
 
 msgid "Année"
+msgstr ""
+
+msgid "Année des revenus"
 msgstr ""
 
 msgid "Année précédente"
@@ -3223,6 +3226,12 @@ msgstr ""
 msgid "Cuisiner pour deux repas à la fois"
 msgstr ""
 
+msgid "Cumul"
+msgstr ""
+
+msgid "Cumul impôt"
+msgstr ""
+
 msgid "D'après les droits de l'application."
 msgstr ""
 
@@ -3832,6 +3841,9 @@ msgstr ""
 msgid "Enregistrer"
 msgstr ""
 
+msgid "Enregistrer cette année"
+msgstr ""
+
 msgid "Enregistrer l'affichage"
 msgstr ""
 
@@ -3845,6 +3857,9 @@ msgid "Enregistrer mon affichage"
 msgstr ""
 
 msgid "Enregistrer un paiement émis"
+msgstr ""
+
+msgid "Enregistré. Tu peux compléter cette année chaque mois."
 msgstr ""
 
 msgid "Ensuite"
@@ -3927,6 +3942,9 @@ msgid ""
 msgstr ""
 
 msgid "Estimer l'impôt, un PER, un salarié à domicile"
+msgstr ""
+
+msgid "Estimé"
 msgstr ""
 
 #, python-format
@@ -5033,6 +5051,16 @@ msgid ""
 "supprime le compte, après confirmation."
 msgstr ""
 
+#, python-format
+msgid ""
+"Le cumul de la fiche (%(month)s) est de %(declared)s, le calcul donne "
+"%(computed)s : vérifie les nets et les taux saisis."
+msgstr ""
+
+#, python-format
+msgid "Le cumul de la fiche (%(month)s, %(amount)s) correspond au calcul."
+msgstr ""
+
 msgid "Le degré de confiance"
 msgstr ""
 
@@ -5234,7 +5262,9 @@ msgid ""
 " voir les catégories derrière."
 msgstr ""
 
-msgid "Le taux prélevé chaque mois sur le salaire."
+msgid ""
+"Le taux prélevé chaque mois sur le salaire. Ignoré si la paie est saisie "
+"mois par mois."
 msgstr ""
 
 msgid ""
@@ -5703,6 +5733,9 @@ msgstr ""
 msgid "Maison et loisirs"
 msgstr ""
 
+msgid "Manquant"
+msgstr ""
+
 msgid "Marquer ces opérations comme imprévues (« Le Cap ») ?"
 msgstr ""
 
@@ -5877,6 +5910,10 @@ msgstr ""
 msgid "Mois précédent"
 msgstr ""
 
+#, python-format
+msgid "Mois sautés avant le dernier mois saisi, comptés à 0 : %(names)s."
+msgstr ""
+
 msgid "Mois suivant"
 msgstr ""
 
@@ -6047,6 +6084,20 @@ msgstr ""
 
 #, python-format
 msgid "Net : %(net)s. Touche une ligne pour l'ouvrir."
+msgstr ""
+
+msgid "Net imposable"
+msgstr ""
+
+#, python-format
+msgid "Net imposable de l'année : %(amount)s."
+msgstr ""
+
+msgid ""
+"Net imposable de la fiche de paie et taux de prélèvement du mois. Le « "
+"cumul impôt » de la fiche est facultatif : il sert à vérifier la saisie. "
+"Un mois sans taux reprend celui du précédent, et les mois à venir sont "
+"estimés comme le dernier mois saisi."
 msgstr ""
 
 msgid "Nom"
@@ -6335,6 +6386,10 @@ msgid "Page suivante"
 msgstr ""
 
 msgid "Pages"
+msgstr ""
+
+#, python-format
+msgid "Paie mois par mois, déclarant %(n)s"
 msgstr ""
 
 msgid "Paiement"
@@ -6737,6 +6792,13 @@ msgstr ""
 msgid "Préférences"
 msgstr ""
 
+msgid "Prélevé"
+msgstr ""
+
+#, python-format
+msgid "Prélevé jusqu'au dernier mois saisi (%(month)s) : %(amount)s."
+msgstr ""
+
 msgid "Prélèvement"
 msgstr ""
 
@@ -6750,6 +6812,10 @@ msgid "Prélèvement sur épargne."
 msgstr ""
 
 msgid "Prélèvement à la source"
+msgstr ""
+
+#, python-format
+msgid "Prélèvement à la source, déclarant %(n)s"
 msgstr ""
 
 msgid "Préparer"
@@ -7108,8 +7174,9 @@ msgstr ""
 
 msgid ""
 "Remplis les revenus et ce que tu veux tester (versement PER, salarié à "
-"domicile), puis lance le calcul. Rien n'est enregistré : les chiffres "
-"restent dans l'adresse de la page, pratique pour la mettre en favori."
+"domicile), puis lance le calcul. « Enregistrer cette année » garde la "
+"paie mois par mois et les réglages pour les compléter plus tard ; sans "
+"enregistrer, les chiffres restent dans l'adresse de la page."
 msgstr ""
 
 msgid "Renommer ou supprimer"
@@ -7284,6 +7351,10 @@ msgid "Revenu, pas une dépense — exclure de l'écran Budgets"
 msgstr ""
 
 msgid "Revenus"
+msgstr ""
+
+#, python-format
+msgid "Revenus %(year)s, impôt payé en %(next)s."
 msgstr ""
 
 msgid "Revenus de l'année"
@@ -7840,6 +7911,9 @@ msgstr ""
 msgid "Supprimer ce projet ?"
 msgstr ""
 
+msgid "Supprimer ce qui est enregistré pour cette année ?"
+msgstr ""
+
 msgid "Supprimer cette ligne"
 msgstr ""
 
@@ -7862,6 +7936,9 @@ msgstr ""
 msgid ""
 "Supprimer définitivement les opérations sélectionnées ? Cette action est "
 "irréversible."
+msgstr ""
+
+msgid "Supprimer l'année"
 msgstr ""
 
 #, python-format
@@ -7907,6 +7984,12 @@ msgid "Sur %(planned)s prévus — %(real)s encaissés à ce jour"
 msgstr ""
 
 msgid "Sur cet appareil seulement."
+msgstr ""
+
+#, python-format
+msgid ""
+"Sur l'année, en estimant les mois à venir comme le dernier mois saisi : "
+"%(amount)s."
 msgstr ""
 
 msgid ""
@@ -8011,6 +8094,13 @@ msgstr ""
 msgid ""
 "Tape un mot, par exemple loyer, sauvegarde ou une langue : les cartes qui"
 " ne correspondent pas se cachent."
+msgstr ""
+
+msgid "Taux"
+msgstr ""
+
+#, python-format
+msgid "Taux (%%)"
 msgstr ""
 
 msgid "Taux d'épargne"
@@ -8164,7 +8254,9 @@ msgid "Total : %(amount)s"
 msgstr ""
 
 #, python-format
-msgid "Total annuel, avant l'abattement de 10 %%."
+msgid ""
+"Total annuel, avant l'abattement de 10 %%. Ignoré si la paie est saisie "
+"mois par mois."
 msgstr ""
 
 msgid "Total budgété"

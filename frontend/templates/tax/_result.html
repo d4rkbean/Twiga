@@ -19,7 +19,7 @@
   <section class="card flex flex-col gap-2">
     <h2 class="text-section-title">{{ _("Le résultat apparaît ici") }}</h2>
     <p class="text-sm text-secondary">
-      {{ _("Remplis les revenus et ce que tu veux tester (versement PER, salarié à domicile), puis lance le calcul. Rien n'est enregistré : les chiffres restent dans l'adresse de la page, pratique pour la mettre en favori.") }}
+      {{ _("Remplis les revenus et ce que tu veux tester (versement PER, salarié à domicile), puis lance le calcul. « Enregistrer cette année » garde la paie mois par mois et les réglages pour les compléter plus tard ; sans enregistrer, les chiffres restent dans l'adresse de la page.") }}
     </p>
   </section>
   {% else %}
@@ -34,6 +34,65 @@
       {% trans net=r.net_tax | eur, withheld=r.withheld | eur %}Impôt de {{ net }}, dont {{ withheld }} déjà prélevé à la source.{% endtrans %}
     </p>
   </section>
+
+  {% for person in people %}
+  {% set py = month_years[person] %}
+  {% if py.entered %}
+  <section class="card flex flex-col gap-3">
+    <h2 class="text-section-title">{% trans n=person %}Prélèvement à la source, déclarant {{ n }}{% endtrans %}</h2>
+    <ul class="flex flex-col gap-1 text-sm text-primary">
+      <li>{% trans amount=py.withheld_actual | eur, month=month_names[py.last_entered - 1] %}Prélevé jusqu'au dernier mois saisi ({{ month }}) : {{ amount }}.{% endtrans %}</li>
+      {% if py.last_entered < 12 %}
+      <li>{% trans amount=py.withheld_total | eur %}Sur l'année, en estimant les mois à venir comme le dernier mois saisi : {{ amount }}.{% endtrans %}</li>
+      {% endif %}
+      <li>{% trans amount=py.net_total | eur %}Net imposable de l'année : {{ amount }}.{% endtrans %}</li>
+      {% if py.check %}
+      {% set gap = py.check[1] - py.check[2] %}
+      {% if gap | abs <= 1 %}
+      <li class="text-success">{% trans month=month_names[py.check[0] - 1], amount=py.check[1] | eur %}Le cumul de la fiche ({{ month }}, {{ amount }}) correspond au calcul.{% endtrans %}</li>
+      {% else %}
+      <li class="text-warning">{% trans month=month_names[py.check[0] - 1], declared=py.check[1] | eur, computed=py.check[2] | eur %}Le cumul de la fiche ({{ month }}) est de {{ declared }}, le calcul donne {{ computed }} : vérifie les nets et les taux saisis.{% endtrans %}</li>
+      {% endif %}
+      {% endif %}
+      {% if py.missing %}
+      {% set missing_names %}{% for m in py.missing %}{{ month_names[m - 1] }}{% if not loop.last %}, {% endif %}{% endfor %}{% endset %}
+      <li class="text-warning">{% trans names=missing_names %}Mois sautés avant le dernier mois saisi, comptés à 0 : {{ names }}.{% endtrans %}</li>
+      {% endif %}
+    </ul>
+    <details>
+      <summary class="text-sm text-secondary cursor-pointer min-h-[50px] flex items-center">{{ _("Voir le détail mois par mois") }}</summary>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm tabular-nums">
+          <thead>
+            <tr class="text-xs text-secondary border-b border-border">
+              <th class="text-left font-medium py-2 pr-3">{{ _("Mois") }}</th>
+              <th class="text-right font-medium py-2 px-3">{{ _("Net imposable") }}</th>
+              <th class="text-right font-medium py-2 px-3">{{ _("Taux") }}</th>
+              <th class="text-right font-medium py-2 px-3">{{ _("Prélevé") }}</th>
+              <th class="text-right font-medium py-2 pl-3">{{ _("Cumul") }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for line in py.lines %}
+            <tr class="border-b border-border {% if line.kind != 'actual' %}text-secondary{% endif %}">
+              <td class="py-2 pr-3 whitespace-nowrap">
+                {{ month_names[line.month - 1] }}
+                {% if line.kind == "estimate" %}<span class="badge badge-neutral">{{ _("Estimé") }}</span>
+                {% elif line.kind == "missing" %}<span class="badge badge-warning">{{ _("Manquant") }}</span>{% endif %}
+              </td>
+              <td class="py-2 px-3 text-right amount-blur">{{ line.net | eur }}</td>
+              <td class="py-2 px-3 text-right">{{ (line.rate / 100) | percent }}</td>
+              <td class="py-2 px-3 text-right amount-blur">{{ line.withheld | eur }}</td>
+              <td class="py-2 pl-3 text-right amount-blur">{{ line.cumul_withheld | eur }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+  {% endif %}
+  {% endfor %}
 
   {% set plan = simulation.per_plan %}
   <section class="card flex flex-col gap-3">

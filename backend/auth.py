@@ -314,7 +314,7 @@ _SELF_SERVICE_PATHS = {"/settings/change-password", "/profile/update", "/profile
 # consultés par un rôle qui ne peut de toute façon rien y faire.
 _ADMIN_ONLY_PREFIXES = ("/imports", "/users")
 
-_EDITOR_WRITE_PREFIXES = ("/transactions", "/backlog", "/budgets", "/projects", "/cap")
+_EDITOR_WRITE_PREFIXES = ("/transactions", "/backlog", "/budgets", "/projects", "/cap", "/tax")
 
 
 def check_role_access(role: str, method: str, path: str) -> bool:

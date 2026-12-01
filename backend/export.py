@@ -22,6 +22,8 @@ from backend.models import (
     Rule,
     RuleSuggestion,
     Transaction,
+    TaxMonthEntry,
+    TaxYearSettings,
 )
 from backend import csv_safety
 
@@ -179,6 +181,27 @@ def _serialize_cap_entry(entry: CapEntry) -> dict:
     }
 
 
+def _serialize_tax_year_settings(row: TaxYearSettings) -> dict:
+    return {
+        "id": row.id,
+        "year": row.year,
+        "params": row.params or {},
+        "updated_at": row.updated_at.isoformat(),
+    }
+
+
+def _serialize_tax_month_entry(row: TaxMonthEntry) -> dict:
+    return {
+        "id": row.id,
+        "year": row.year,
+        "month": row.month,
+        "person": row.person,
+        "net_taxable": None if row.net_taxable is None else str(row.net_taxable),
+        "rate": None if row.rate is None else str(row.rate),
+        "withheld_cumul": None if row.withheld_cumul is None else str(row.withheld_cumul),
+    }
+
+
 def _serialize_recurring_pattern(pattern: RecurringPattern) -> dict:
     return {
         "id": pattern.id,
@@ -280,6 +303,14 @@ def build_full_export(db: Session) -> dict:
         "pending_checks": [
             _serialize_pending_check(c)
             for c in db.execute(select(PendingCheck).order_by(PendingCheck.id)).scalars().all()
+        ],
+        "tax_year_settings": [
+            _serialize_tax_year_settings(r)
+            for r in db.execute(select(TaxYearSettings).order_by(TaxYearSettings.id)).scalars().all()
+        ],
+        "tax_month_entries": [
+            _serialize_tax_month_entry(r)
+            for r in db.execute(select(TaxMonthEntry).order_by(TaxMonthEntry.id)).scalars().all()
         ],
         "import_logs": [
             _serialize_import_log(log)
