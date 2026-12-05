@@ -40,7 +40,14 @@
     pending += 1;
     if (pending > 1) return;
     clearTimeout(safetyTimer);
-    safetyTimer = setTimeout(function () { pending = 1; done(); }, SAFETY_TIMEOUT);
+    safetyTimer = setTimeout(function () {
+      // Filet de sécurité : rien ne doit rester bloqué, ni la barre ni une zone estompée.
+      var stuck = busyTargets;
+      busyTargets = [];
+      stuck.forEach(function (target) { if (target.removeAttribute) target.removeAttribute("aria-busy"); });
+      pending = 1;
+      done();
+    }, SAFETY_TIMEOUT);
     showTimer = setTimeout(function () {
       var el = ensureBar();
       el.classList.remove("is-done");
@@ -72,22 +79,47 @@
     return !!trigger && /\bevery\b/.test(trigger);
   }
 
+  // Chaque requête suivie est repérée par sa requête XHR, pas par l'élément
+  // qui l'a lancée : quand la réponse remplace cet élément (un formulaire qui
+  // se remplace lui-même, comme l'assistant d'import), HTMX renvoie
+  // htmx:afterRequest depuis le parent encore présent, avec ce parent comme
+  // detail.elt. Suivre l'élément laissait alors la zone en aria-busy (estompée
+  // et insensible aux clics) et la barre affichée indéfiniment.
+  var busyTargets = [];
+
+  function release(target) {
+    if (!target) return;
+    var index = busyTargets.indexOf(target);
+    if (index !== -1) busyTargets.splice(index, 1);
+    // Une même zone peut être visée par deux requêtes : elle reste estompée
+    // jusqu'à la fin de la dernière.
+    if (busyTargets.indexOf(target) === -1 && target.removeAttribute) target.removeAttribute("aria-busy");
+  }
+
   document.addEventListener("htmx:beforeRequest", function (event) {
     var detail = event.detail || {};
-    if (isPolling(detail.elt)) return;
-    detail.elt && (detail.elt.__lbTracked = true);
-    if (detail.target && detail.target.setAttribute) detail.target.setAttribute("aria-busy", "true");
+    if (isPolling(detail.elt) || !detail.xhr) return;
+    detail.xhr.__lbTracked = true;
+    detail.xhr.__lbTarget = detail.target;
+    if (detail.target && detail.target.setAttribute) {
+      detail.target.setAttribute("aria-busy", "true");
+      busyTargets.push(detail.target);
+    }
     start();
   });
 
   function finish(event) {
-    var detail = event.detail || {};
-    if (!detail.elt || !detail.elt.__lbTracked) return;
-    detail.elt.__lbTracked = false;
-    if (detail.target && detail.target.removeAttribute) detail.target.removeAttribute("aria-busy");
+    var xhr = (event.detail || {}).xhr;
+    if (!xhr || !xhr.__lbTracked) return;
+    xhr.__lbTracked = false;
+    release(xhr.__lbTarget);
     done();
   }
-  document.addEventListener("htmx:afterRequest", finish);
+  // afterRequest suffit d'ordinaire ; les autres fins possibles (réseau coupé,
+  // délai, requête annulée) sont écoutées aussi, une seule compte grâce au drapeau.
+  ["htmx:afterRequest", "htmx:sendError", "htmx:timeout", "htmx:sendAbort"].forEach(function (name) {
+    document.addEventListener(name, finish);
+  });
 
   // Navigation classique : clic sur un lien interne (hors nouvel onglet,
   // téléchargement, ancre ou touche modificatrice). Le minuteur de sécurité
