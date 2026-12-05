@@ -529,10 +529,10 @@
     </div>
 
     <div class="h-64 lg:h-[360px]">
-      {# Attributs en APOSTROPHES : le filtre tojson échappe « ' » mais pas
-         « " » (il est prévu pour l'intérieur d'un <script>), donc en
-         guillemets doubles l'attribut se terminait au premier guillemet du
-         JSON et le graphique ne recevait rien. #}
+      {# Attributs en APOSTROPHES : le filtre tojson échappe « ' » (en
+         ') mais pas « " », donc en guillemets doubles l'attribut se
+         terminait au premier guillemet du JSON et le graphique ne recevait
+         rien. #}
       <canvas
         id="report-courses-chart"
         data-months='{{ receipt_report.months | tojson }}'

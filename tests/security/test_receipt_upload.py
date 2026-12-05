@@ -68,3 +68,40 @@ def test_a_small_receipt_pdf_is_still_read(signed_in, transaction_id):
 
     assert response.status_code == 200
     assert f"receipt-section-{transaction_id}" in response.text
+
+
+def _png(width: int, height: int) -> bytes:
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.new("RGB", (width, height), (255, 255, 255)).save(buffer, "PNG")
+    return buffer.getvalue()
+
+
+def test_a_very_narrow_receipt_photo_stays_under_the_pixel_ceiling():
+    from backend import receipts_storage
+
+    # 126 bytes, 2 × 4000 px: enlarged to 1800 px wide it would need
+    # 1800 × 3 600 000 pixels and get the application killed for lack of memory.
+    width, height = next(receipts_storage._ocr_variants(_png(2, 4000))).size
+    assert width * height <= receipts_storage.MAX_OCR_PIXELS
+
+
+def test_an_ordinary_receipt_photo_is_still_enlarged_for_the_ocr():
+    from backend import receipts_storage
+
+    assert next(receipts_storage._ocr_variants(_png(1000, 1500))).size == (1800, 2700)
+    # A long, narrow ticket is enlarged as far as the ceiling allows.
+    width, height = next(receipts_storage._ocr_variants(_png(600, 3000))).size
+    assert width > 1600 and width * height <= receipts_storage.MAX_OCR_PIXELS
+
+
+def test_a_receipt_line_keeps_only_a_known_shelf_code(signed_in, transaction_id):
+    for family, stored in (("fruits_legumes", "fruits_legumes"), ("'x-init=alert(1) x='", None)):
+        response = signed_in["editor"].post(
+            f"/transactions/receipts/{transaction_id}/items/add",
+            data={"label": "Item", "amount": "1,00", "family": family},
+        )
+        assert response.status_code == 200
+        with SessionLocal() as db:
+            assert crud.get_receipt_items(db, transaction_id)[-1].family == stored

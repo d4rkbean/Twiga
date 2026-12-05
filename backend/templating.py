@@ -62,7 +62,20 @@ def tojson_filter(value) -> Markup:
     # que plusieurs filtres sont actifs). Un Markup dit à Jinja "déjà sûr,
     # ne pas ré-échapper" ; {{ valeur | tojson }} suffit alors, {{ valeur |
     # tojson | safe }} reste équivalent (redondant mais inoffensif).
-    return Markup(json.dumps(value, default=_json_default).replace("<", "\\u003c"))
+    #
+    # Comme le résultat n'est plus échappé, il doit être sûr dans TOUS les
+    # contextes où on le place, y compris un attribut entre apostrophes
+    # (data-series='...') : on échappe donc aussi ">", "&" et "'" en séquences
+    # \uXXXX, comme le htmlsafe_json_dumps de Flask. Le JSON reste identique
+    # une fois lu (JSON.parse, littéral JS), mais une apostrophe venue d'une
+    # donnée saisie ne peut plus fermer l'attribut et y ajouter du script.
+    return Markup(
+        json.dumps(value, default=_json_default)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("'", "\\u0027")
+    )
 
 
 # Même palette que les graphiques du dashboard (--color-chart-1 à 8 dans
