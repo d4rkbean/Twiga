@@ -15,6 +15,8 @@ from io import BytesIO
 # Plafond de pixels d'une photo agrandie pour l'OCR : 1800 px de large sur
 # 8000 de haut, de quoi lire un long ticket étroit sans risquer la mémoire.
 MAX_OCR_PIXELS = 1800 * 8000
+# Délai maximal d'une lecture Tesseract, par variante pré-traitée (3 par photo).
+OCR_TIMEOUT_SECONDS = 30
 
 
 def extract_pdf_text(content: bytes) -> str:
@@ -68,10 +70,20 @@ def extract_image_text(content: bytes) -> str:
     """
     import pytesseract
 
-    texts = [
-        pytesseract.image_to_string(v, lang="fra", config="--psm 6")
-        for v in _ocr_variants(content)
-    ]
+    texts = []
+    for variant in _ocr_variants(content):
+        # Tesseract tourne dans un processus à part : une lecture qui s'éternise
+        # est arrêtée au bout de OCR_TIMEOUT_SECONDS et la variante est ignorée.
+        try:
+            texts.append(
+                pytesseract.image_to_string(
+                    variant, lang="fra", config="--psm 6", timeout=OCR_TIMEOUT_SECONDS
+                )
+            )
+        except RuntimeError:  # pytesseract lève RuntimeError quand le délai expire
+            continue
+    if not texts:
+        return ""
     # Totaux lus sur TOUTES les variantes : un « 26,13 » mal lu sur l'une est
     # corrigé par le « 28,13 » des autres.
     totals = set().union(*(receipt_total_candidates(t) for t in texts))

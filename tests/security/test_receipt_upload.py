@@ -105,3 +105,24 @@ def test_a_receipt_line_keeps_only_a_known_shelf_code(signed_in, transaction_id)
         assert response.status_code == 200
         with SessionLocal() as db:
             assert crud.get_receipt_items(db, transaction_id)[-1].family == stored
+
+
+def test_a_tesseract_reading_that_times_out_is_skipped(monkeypatch):
+    import pytesseract
+
+    from backend import receipts_storage
+
+    calls = []
+
+    def fake_reading(image, **kwargs):
+        calls.append(kwargs.get("timeout"))
+        if len(calls) == 1:
+            raise RuntimeError("Tesseract process timeout")
+        return "LAIT 1,20\n"
+
+    monkeypatch.setattr(pytesseract, "image_to_string", fake_reading)
+    assert receipts_storage.extract_image_text(_png(1000, 1500)) == "LAIT 1,20\n"
+    assert calls == [receipts_storage.OCR_TIMEOUT_SECONDS] * 3
+
+    monkeypatch.setattr(pytesseract, "image_to_string", lambda image, **kwargs: (_ for _ in ()).throw(RuntimeError("timeout")))
+    assert receipts_storage.extract_image_text(_png(1000, 1500)) == ""

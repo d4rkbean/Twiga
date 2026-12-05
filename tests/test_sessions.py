@@ -353,6 +353,19 @@ def test_an_administrator_resetting_a_password_closes_every_session_of_that_acco
     assert phone.get("/profile").status_code == 303
 
 
+def test_deactivating_an_account_closes_its_sessions_for_good(device, account, clients):
+    phone = device(IPHONE_SAFARI)
+    sign_in(phone)
+    clients["admin"].post(f"/users/{account}/active", data={})
+    assert phone.get("/profile").status_code == 303
+    # Reactivated without a password reset: the cookie from before stays refused.
+    clients["admin"].post(f"/users/{account}/active", data={"is_active": "on"})
+    assert phone.get("/profile").status_code == 303
+    assert all(row.revoked_at is not None for row in rows_of(account))
+    sign_in(phone)
+    assert is_signed_in(phone)
+
+
 # --- Tokens issued before the table -------------------------------------------------
 
 

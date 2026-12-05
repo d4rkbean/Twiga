@@ -3026,11 +3026,18 @@ def set_user_password(db: Session, user_id: int, password: str, keep_session_id:
 
 
 def set_user_active(db: Session, user_id: int, is_active: bool) -> None:
+    # Deactivating an account closes its sessions for good: reactivating it later must
+    # not bring back a cookie issued before (for example the stolen one that was the
+    # reason for deactivating it). A fresh sign-in is needed.
+    from backend.sessions import close_other_sessions
+
     user = get_user(db, user_id)
     if user is None:
         return
     user.is_active = is_active
     db.commit()
+    if not is_active:
+        close_other_sessions(db, user_id, None)
 
 
 def delete_user(db: Session, user_id: int) -> None:
