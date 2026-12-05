@@ -21,6 +21,7 @@ from backend.formatting import (
     format_date,
     format_date_as,
     format_integer,
+    format_percent,
     format_kilobytes,
     format_plain_amount,
     format_short_date,
@@ -61,7 +62,20 @@ def tojson_filter(value) -> Markup:
     # que plusieurs filtres sont actifs). Un Markup dit à Jinja "déjà sûr,
     # ne pas ré-échapper" ; {{ valeur | tojson }} suffit alors, {{ valeur |
     # tojson | safe }} reste équivalent (redondant mais inoffensif).
-    return Markup(json.dumps(value, default=_json_default).replace("<", "\\u003c"))
+    #
+    # Comme le résultat n'est plus échappé, il doit être sûr dans TOUS les
+    # contextes où on le place, y compris un attribut entre apostrophes
+    # (data-series='...') : on échappe donc aussi ">", "&" et "'" en séquences
+    # \uXXXX, comme le htmlsafe_json_dumps de Flask. Le JSON reste identique
+    # une fois lu (JSON.parse, littéral JS), mais une apostrophe venue d'une
+    # donnée saisie ne peut plus fermer l'attribut et y ajouter du script.
+    return Markup(
+        json.dumps(value, default=_json_default)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("'", "\\u0027")
+    )
 
 
 # Même palette que les graphiques du dashboard (--color-chart-1 à 8 dans
@@ -276,6 +290,7 @@ def configure_environment(env: Environment) -> Environment:
     env.filters["short_date"] = format_short_date
     env.filters["plain_amount"] = format_plain_amount
     env.filters["integer"] = format_integer
+    env.filters["percent"] = format_percent
     env.filters["kilobytes"] = format_kilobytes
     env.filters["long_date"] = format_date_long
     env.filters["month_year"] = lambda value: month_label(value.year, value.month)

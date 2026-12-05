@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from backend import crud, receipts_storage, uploads
 from backend.database import get_db
 from backend.models import ReceiptItem, Transaction
-from backend.receipt_families import RECEIPT_FAMILIES, group_items_by_family
+from backend.receipt_families import RECEIPT_FAMILIES, RECEIPT_FAMILY_LABELS, group_items_by_family
 from backend.templating import templates
 from backend.i18n import gettext as _t
 
@@ -33,6 +33,11 @@ def _parse_amount(raw: str | None) -> Decimal:
         return Decimal(raw.strip().replace(",", "."))
     except InvalidOperation:
         return Decimal("0.00")
+
+
+def _family_code(raw: str | None) -> str | None:
+    """Only a known shelf code is stored: anything else means "no shelf"."""
+    return raw if raw in RECEIPT_FAMILY_LABELS else None
 
 
 def _get_transaction_or_404(db: Session, transaction_id: int) -> Transaction:
@@ -138,7 +143,7 @@ def add_receipt_item_route(
         transaction_id,
         label=label.strip() or _t("Article"),
         amount=_parse_amount(amount),
-        family=family or None,
+        family=_family_code(family),
     )
     return _render_section(request, db, transaction)
 
@@ -160,7 +165,7 @@ def update_receipt_item_route(
         item,
         label=label.strip() or _t("Article"),
         amount=_parse_amount(amount),
-        family=family or None,
+        family=_family_code(family),
     )
     return _render_section(request, db, item.transaction)
 

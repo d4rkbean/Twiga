@@ -12,6 +12,12 @@ import unicodedata
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
 
+# Plafond de pixels d'une photo agrandie pour l'OCR : 1800 px de large sur
+# 8000 de haut, de quoi lire un long ticket étroit sans risquer la mémoire.
+MAX_OCR_PIXELS = 1800 * 8000
+# Délai maximal d'une lecture Tesseract, par variante pré-traitée (3 par photo).
+OCR_TIMEOUT_SECONDS = 30
+
 
 def extract_pdf_text(content: bytes) -> str:
     from pypdf import PdfReader
@@ -30,10 +36,16 @@ def _ocr_variants(content: bytes):
     from PIL import Image, ImageChops, ImageFilter, ImageOps
 
     image = ImageOps.exif_transpose(Image.open(BytesIO(content))).convert("RGB")
-    width = image.size[0]
+    width, height = image.size
     if width < 1600:  # trop petit : Tesseract lit mal sous ~25 px de haut/lettre
         ratio = 1800 / width
-        image = image.resize((1800, round(image.size[1] * ratio)), Image.LANCZOS)
+        # Une image très étroite (2 × 4000 px pèse 126 octets) demanderait
+        # sinon des milliards de pixels et ferait tuer l'application faute de
+        # mémoire : on réduit l'agrandissement pour rester sous le plafond,
+        # AVANT d'allouer quoi que ce soit.
+        ratio = min(ratio, (MAX_OCR_PIXELS / (width * height)) ** 0.5)
+        target = (max(1, int(width * ratio)), max(1, int(height * ratio)))
+        image = image.resize(target, Image.LANCZOS)
     else:
         image.thumbnail((2200, 2200))
 
@@ -58,10 +70,20 @@ def extract_image_text(content: bytes) -> str:
     """
     import pytesseract
 
-    texts = [
-        pytesseract.image_to_string(v, lang="fra", config="--psm 6")
-        for v in _ocr_variants(content)
-    ]
+    texts = []
+    for variant in _ocr_variants(content):
+        # Tesseract tourne dans un processus à part : une lecture qui s'éternise
+        # est arrêtée au bout de OCR_TIMEOUT_SECONDS et la variante est ignorée.
+        try:
+            texts.append(
+                pytesseract.image_to_string(
+                    variant, lang="fra", config="--psm 6", timeout=OCR_TIMEOUT_SECONDS
+                )
+            )
+        except RuntimeError:  # pytesseract lève RuntimeError quand le délai expire
+            continue
+    if not texts:
+        return ""
     # Totaux lus sur TOUTES les variantes : un « 26,13 » mal lu sur l'une est
     # corrigé par le « 28,13 » des autres.
     totals = set().union(*(receipt_total_candidates(t) for t in texts))

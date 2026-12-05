@@ -73,6 +73,7 @@
         ("/checks", "receipt", _("Chèques et paiements en attente"), none),
         ("/backlog", "list-details", _("Catégorisation en masse"), _("Ranger plusieurs opérations d'un coup")),
         ("/budgets", "chart-line", _("Budgets"), _("Fixer l'enveloppe de chaque catégorie")),
+        ("/tax", "receipt-tax", _("Simulateur d'impôt"), _("Estimer l'impôt, un PER, un salarié à domicile")),
       ] %}
       {% if is_admin %}{% set tile_list = tile_list + [("/imports/new", "upload", _("Importer un relevé"), none)] %}{% endif %}
       {% for href, icon_name, title, hint in tile_list %}

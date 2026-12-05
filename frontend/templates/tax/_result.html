@@ -1,0 +1,285 @@
+<div id="tax-result" class="flex flex-col gap-4 min-w-0" aria-live="polite">
+
+  {% if tax_year.provisional %}
+  <section class="card flex flex-col gap-2">
+    <span class="badge badge-warning self-start">{{ _("Barème provisoire") }}</span>
+    <p class="text-sm text-primary">
+      {% trans year=tax_year.income_year %}Les chiffres des revenus {{ year }} viennent du projet de loi de finances, pas encore voté. Ils seront à mettre à jour à sa promulgation.{% endtrans %}
+    </p>
+    {% if tax_year.estimated %}
+    <p class="text-xs text-secondary">
+      {{ _("Valeurs estimées par indexation :") }}
+      {% for label in tax_year.estimated %}{{ label }}{% if not loop.last %}, {% endif %}{% endfor %}.
+    </p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if not simulation %}
+  <section class="card flex flex-col gap-2">
+    <h2 class="text-section-title">{{ _("Le résultat apparaît ici") }}</h2>
+    <p class="text-sm text-secondary">
+      {{ _("Remplis les revenus et ce que tu veux tester (versement PER, salarié à domicile), puis lance le calcul. « Enregistrer cette année » garde la paie mois par mois et les réglages pour les compléter plus tard ; sans enregistrer, les chiffres restent dans l'adresse de la page.") }}
+    </p>
+  </section>
+  {% else %}
+  {% set r = simulation.result %}
+
+  <section class="card flex flex-col gap-1">
+    <span class="text-sm text-secondary">
+      {% if r.balance > 0 %}{{ _("À payer à la rentrée") }}{% elif r.balance < 0 %}{{ _("À recevoir à la rentrée") }}{% else %}{{ _("Solde nul") }}{% endif %}
+    </span>
+    <span class="amount-blur text-3xl font-bold tabular-nums text-primary">{{ r.balance | abs | eur }}</span>
+    <p class="text-sm text-secondary">
+      {% trans net=r.net_tax | eur, withheld=r.withheld | eur %}Impôt de {{ net }}, dont {{ withheld }} déjà prélevé à la source.{% endtrans %}
+    </p>
+  </section>
+
+  {% for person in people %}
+  {% set py = month_years[person] %}
+  {% if py.entered %}
+  <section class="card flex flex-col gap-3">
+    <h2 class="text-section-title">{% trans n=person %}Prélèvement à la source, déclarant {{ n }}{% endtrans %}</h2>
+    <ul class="flex flex-col gap-1 text-sm text-primary">
+      <li>{% trans amount=py.withheld_actual | eur, month=month_names[py.last_entered - 1] %}Prélevé jusqu'au dernier mois saisi ({{ month }}) : {{ amount }}.{% endtrans %}</li>
+      {% if py.last_entered < 12 %}
+      <li>{% trans amount=py.withheld_total | eur %}Sur l'année, en estimant les mois à venir comme le dernier mois saisi : {{ amount }}.{% endtrans %}</li>
+      {% endif %}
+      <li>{% trans amount=py.net_total | eur %}Net imposable de l'année : {{ amount }}.{% endtrans %}</li>
+      {% if py.check %}
+      {% set gap = py.check[1] - py.check[2] %}
+      {% if gap | abs <= 1 %}
+      <li class="text-success">{% trans month=month_names[py.check[0] - 1], amount=py.check[1] | eur %}Le cumul de la fiche ({{ month }}, {{ amount }}) correspond au calcul.{% endtrans %}</li>
+      {% else %}
+      <li class="text-warning">{% trans month=month_names[py.check[0] - 1], declared=py.check[1] | eur, computed=py.check[2] | eur %}Le cumul de la fiche ({{ month }}) est de {{ declared }}, le calcul donne {{ computed }} : vérifie les nets et les taux saisis.{% endtrans %}</li>
+      {% endif %}
+      {% endif %}
+      {% if py.missing %}
+      {% set missing_names %}{% for m in py.missing %}{{ month_names[m - 1] }}{% if not loop.last %}, {% endif %}{% endfor %}{% endset %}
+      <li class="text-warning">{% trans names=missing_names %}Mois sautés avant le dernier mois saisi, comptés à 0 : {{ names }}.{% endtrans %}</li>
+      {% endif %}
+    </ul>
+    <details>
+      <summary class="text-sm text-secondary cursor-pointer min-h-[50px] flex items-center">{{ _("Voir le détail mois par mois") }}</summary>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm tabular-nums">
+          <thead>
+            <tr class="text-xs text-secondary border-b border-border">
+              <th class="text-left font-medium py-2 pr-3">{{ _("Mois") }}</th>
+              <th class="text-right font-medium py-2 px-3">{{ _("Net imposable") }}</th>
+              <th class="text-right font-medium py-2 px-3">{{ _("Taux") }}</th>
+              <th class="text-right font-medium py-2 px-3">{{ _("Prélevé") }}</th>
+              <th class="text-right font-medium py-2 pl-3">{{ _("Cumul") }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for line in py.lines %}
+            <tr class="border-b border-border {% if line.kind != 'actual' %}text-secondary{% endif %}">
+              <td class="py-2 pr-3 whitespace-nowrap">
+                {{ month_names[line.month - 1] }}
+                {% if line.kind == "estimate" %}<span class="badge badge-neutral">{{ _("Estimé") }}</span>
+                {% elif line.kind == "missing" %}<span class="badge badge-warning">{{ _("Manquant") }}</span>{% endif %}
+              </td>
+              <td class="py-2 px-3 text-right amount-blur">{{ line.net | eur }}</td>
+              <td class="py-2 px-3 text-right">{{ (line.rate / 100) | percent }}</td>
+              <td class="py-2 px-3 text-right amount-blur">{{ line.withheld | eur }}</td>
+              <td class="py-2 pl-3 text-right amount-blur">{{ line.cumul_withheld | eur }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+  {% endif %}
+  {% endfor %}
+
+  {% set plan = simulation.per_plan %}
+  <section class="card flex flex-col gap-3">
+    <h2 class="text-section-title">{{ _("Combien verser au PER") }}</h2>
+    {% if plan.steps %}
+    <ul class="flex flex-col gap-1 text-sm text-primary">
+      <li>{% trans ceiling=plan.ceiling_total | eur %}Plafond disponible : {{ ceiling }}.{% endtrans %}</li>
+      {% if plan.bracket_room is not none and plan.bracket_room > 0 %}
+      <li>{% trans room=([plan.bracket_room, plan.ceiling_total] | min) | eur, rate=plan.base_marginal_rate | percent %}Jusqu'à {{ room }} versés, chaque euro économise {{ rate }} ; au-delà, il économise moins.{% endtrans %}</li>
+      {% endif %}
+      {% if plan.zero_balance is not none %}
+      <li>{% trans amount=plan.zero_balance | eur %}Pour ramener le solde à zéro, il faut verser environ {{ amount }}.{% endtrans %}</li>
+      {% elif plan.base_balance > 0 %}
+      <li>{{ _("Même avec tout le plafond, il resterait un solde à payer.") }}</li>
+      {% else %}
+      <li>{{ _("Sans versement, tu n'as déjà rien à payer à la rentrée.") }}</li>
+      {% endif %}
+    </ul>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm tabular-nums">
+        <thead>
+          <tr class="text-xs text-secondary border-b border-border">
+            <th class="text-left font-medium py-2 pr-3">{{ _("Versement") }}</th>
+            <th class="text-right font-medium py-2 px-3">{{ _("Économie d'impôt") }}</th>
+            <th class="text-right font-medium py-2 px-3">{{ _("Coût réel") }}</th>
+            <th class="text-right font-medium py-2 px-3">{{ _("Solde ensuite") }}</th>
+            <th class="text-right font-medium py-2 pl-3">{{ _("Tranche") }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for step in plan.steps %}
+          <tr class="border-b border-border {% if step.tag == 'choix' %}bg-accent-soft{% endif %}">
+            <td class="py-2 pr-3 font-semibold text-primary whitespace-nowrap amount-blur">
+              {{ step.payment | eur }}
+              {% if step.tag == "plafond" %}<span class="badge badge-neutral">{{ _("Plafond complet") }}</span>
+              {% elif step.tag == "tranche" %}<span class="badge badge-warning">{{ _("Fin de la tranche") }}</span>
+              {% elif step.tag == "solde" %}<span class="badge badge-positive">{{ _("Solde à zéro") }}</span>
+              {% elif step.tag == "choix" %}<span class="badge badge-neutral">{{ _("Ton versement") }}</span>{% endif %}
+            </td>
+            <td class="py-2 px-3 text-right text-success amount-blur">{{ step.saving | eur }}</td>
+            <td class="py-2 px-3 text-right text-primary amount-blur">{{ step.cost | eur }}</td>
+            <td class="py-2 px-3 text-right text-primary amount-blur">{% if step.balance < 0 %}{% trans amount=(0 - step.balance) | eur %}{{ amount }} à recevoir{% endtrans %}{% else %}{{ step.balance | eur }}{% endif %}</td>
+            <td class="py-2 pl-3 text-right text-secondary">{{ step.marginal_rate | percent }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs text-secondary">{{ _("Le coût réel est le versement moins l'impôt économisé. Le PER diffère l'impôt : les sommes retirées seront imposées à la sortie.") }}</p>
+    {% else %}
+    <p class="text-sm text-secondary">{{ _("Indique ton plafond disponible (avis d'impôt) pour voir quels versements sont intéressants.") }}</p>
+    {% endif %}
+  </section>
+
+  <section class="card flex flex-col gap-3">
+    <h2 class="text-section-title">{{ _("Le calcul") }}</h2>
+    <dl class="flex flex-col divide-y divide-border text-sm">
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Salaires après abattement de 10 %%") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">{{ r.salaries_after_deduction | eur }}</dd>
+      </div>
+      {% if r.per_deduction > 0 %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Déduction PER") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ r.per_deduction | eur }}</dd>
+      </div>
+      {% endif %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Revenu imposable") }}</dt>
+        <dd class="amount-blur tabular-nums font-semibold text-primary">{{ r.taxable_income | eur }}</dd>
+      </div>
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Parts de quotient familial") }}</dt>
+        <dd class="tabular-nums text-primary">{{ r.parts | string | replace(".0", "") }}</dd>
+      </div>
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">
+          {{ _("Impôt selon le barème") }}
+          {% if r.family_cap_applied %}<span class="block text-xs">{{ _("Avantage du quotient familial plafonné") }}</span>{% endif %}
+        </dt>
+        <dd class="amount-blur tabular-nums text-primary">{{ r.gross_tax | eur }}</dd>
+      </div>
+      {% if r.decote > 0 %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Décote") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ r.decote | eur }}</dd>
+      </div>
+      {% endif %}
+      {% if r.donation_reduction + r.other_reduction > 0 %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Réductions d'impôt (dons et autres)") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ (r.donation_reduction + r.other_reduction) | eur }}</dd>
+      </div>
+      {% endif %}
+      {% if r.home_help_credit > 0 %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Crédit d'impôt services à la personne") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ r.home_help_credit | eur }}</dd>
+      </div>
+      {% endif %}
+      {% if r.childcare_credit > 0 %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Crédit d'impôt garde d'enfant") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ r.childcare_credit | eur }}</dd>
+      </div>
+      {% endif %}
+      {% if r.other_credit > 0 %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Autres crédits d'impôt") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ r.other_credit | eur }}</dd>
+      </div>
+      {% endif %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Impôt net") }}</dt>
+        <dd class="amount-blur tabular-nums font-semibold text-primary">{{ r.net_tax | eur }}</dd>
+      </div>
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Déjà prélevé à la source") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ r.withheld | eur }}</dd>
+      </div>
+    </dl>
+    <p class="text-xs text-secondary">
+      {% trans marginal=r.marginal_rate | percent, average=r.average_rate | percent %}Tranche marginale : {{ marginal }}. Taux moyen d'imposition : {{ average }}.{% endtrans %}
+    </p>
+  </section>
+
+  <section class="card flex flex-col gap-3">
+    <h2 class="text-section-title">{{ _("Ce que ça change") }}</h2>
+    <ul class="flex flex-col gap-3 text-sm text-primary">
+      <li>
+        <span class="font-semibold">{{ _("PER") }}</span> —
+        {% if r.per_deduction > 0 %}
+          {% trans saving=simulation.per_saving | eur, deduction=r.per_deduction | eur %}{{ deduction }} déduits : {{ saving }} d'impôt en moins.{% endtrans %}
+        {% else %}
+          {{ _("Aucun versement pris en compte.") }}
+        {% endif %}
+        {% if simulation.per_remaining > 0 %}
+        <span class="block text-secondary">
+          {% trans remaining=simulation.per_remaining | eur, full=simulation.full_ceiling_saving | eur %}Plafond encore disponible : {{ remaining }}. En le versant en entier, l'économie serait de {{ full }}.{% endtrans %}
+        </span>
+        {% endif %}
+        {% if r.per_unused > 0 %}
+        <span class="block text-danger">
+          {% trans unused=r.per_unused | eur %}{{ unused }} dépassent le plafond disponible : ils ne sont pas déductibles cette année.{% endtrans %}
+        </span>
+        {% endif %}
+        {% if simulation.bracket_room is not none and simulation.bracket_room > 0 %}
+        <span class="block text-secondary">
+          {% trans room=simulation.bracket_room | eur, rate=r.marginal_rate | percent %}Un versement jusqu'à {{ room }} reste économisé à {{ rate }} ; au-delà, chaque euro économise moins.{% endtrans %}
+        </span>
+        {% endif %}
+      </li>
+      <li>
+        <span class="font-semibold">{{ _("Services à la personne") }}</span> —
+        {% if simulation.home_help_saving > 0 %}
+          {% trans credit=simulation.home_help_saving | eur %}crédit d'impôt de {{ credit }}, remboursé même si tu n'es pas imposable.{% endtrans %}
+        {% else %}
+          {{ _("Aucune dépense saisie.") }}
+        {% endif %}
+      </li>
+      <li>
+        <span class="font-semibold">{{ _("Dons") }}</span> —
+        {% if r.donation_reduction > 0 %}
+          {% trans saving=r.donation_reduction | eur %}réduction d'impôt de {{ saving }}.{% endtrans %}
+        {% else %}
+          {{ _("Aucune réduction obtenue.") }}
+        {% endif %}
+        {% if r.donation_lost > 0 %}
+        <span class="block text-danger">
+          {% trans lost=r.donation_lost | eur %}{{ lost }} de réduction ne servent à rien : elle ne peut pas dépasser l'impôt dû.{% endtrans %}
+        </span>
+        {% endif %}
+        {% if r.donation_over_cap > 0 %}
+        <span class="block text-secondary">
+          {% trans over=r.donation_over_cap | eur %}{{ over }} de dons dépassent 20 % du revenu imposable : ils ne comptent pas cette année (reportables cinq ans).{% endtrans %}
+        </span>
+        {% endif %}
+      </li>
+      <li>
+        <span class="font-semibold">{{ _("Sans PER, services ni dons") }}</span> —
+        {% trans tax=simulation.baseline.net_tax | eur, balance=simulation.baseline.balance | eur %}impôt de {{ tax }}, soit un solde de {{ balance }}.{% endtrans %}
+      </li>
+    </ul>
+  </section>
+
+  <p class="text-xs text-secondary">
+    {{ _("Estimation indicative, pas un avis d'imposition. Le PER diffère l'impôt : les sommes retirées seront imposées à la sortie. Ne sont pas pris en compte : frais réels, réductions d'impôt (dons, investissements), parent isolé, garde alternée, contribution sur les hauts revenus.") }}
+  </p>
+  {% endif %}
+</div>

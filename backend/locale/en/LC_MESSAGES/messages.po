@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Twiga\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-24 23:11+0000\n"
+"POT-Creation-Date: 2026-12-01 12:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -12,7 +12,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 msgid " (recettes du mois d'avant)."
 msgstr " (last month's income)."
@@ -69,6 +69,10 @@ msgstr "%(amount)s more since %(since)s"
 #, python-format
 msgid "%(amount)s restent à trier : la répartition sera plus fine une fois La Savane vidée."
 msgstr "%(amount)s still to sort: the breakdown will be finer once La Savane is empty."
+
+#, python-format
+msgid "%(amount)s à recevoir"
+msgstr "%(amount)s to receive"
 
 #, python-format
 msgid "%(amount)s à trier"
@@ -255,6 +259,10 @@ msgid "%(days)s jours"
 msgstr "%(days)s days"
 
 #, python-format
+msgid "%(deduction)s déduits : %(saving)s d'impôt en moins."
+msgstr "%(deduction)s deducted: %(saving)s less tax."
+
+#, python-format
 msgid "%(detailed)s course(s)"
 msgstr "%(detailed)s shop(s)"
 
@@ -333,6 +341,10 @@ msgstr "%(lead)s the household received %(income)s and spent %(expense)s: %(resu
 #, python-format
 msgid "%(lead)s tu as dépensé %(amount)s."
 msgstr "%(lead)s you spent %(amount)s."
+
+#, python-format
+msgid "%(lost)s de réduction ne servent à rien : elle ne peut pas dépasser l'impôt dû."
+msgstr "%(lost)s of reduction is wasted: it cannot exceed the tax due."
 
 #, python-format
 msgid "%(month)s : %(result)s de reste."
@@ -545,6 +557,10 @@ msgid "%(n)s mode de paiement."
 msgid_plural "%(n)s modes de paiement."
 msgstr[0] "%(n)s payment mode."
 msgstr[1] "%(n)s payment modes."
+
+#, python-format
+msgid "%(n)s mois"
+msgstr "%(n)s month(s)"
 
 #, python-format
 msgid "%(n)s opération"
@@ -981,6 +997,10 @@ msgid "%(ok)s dans la cible · %(warning)s à surveiller · %(danger)s dépassé
 msgstr "%(ok)s on target · %(warning)s to watch · %(danger)s over"
 
 #, python-format
+msgid "%(over)s de dons dépassent 20 %% du revenu imposable : ils ne comptent pas cette année (reportables cinq ans)."
+msgstr "%(over)s of donations exceed 20%% of taxable income: they do not count this year (carried over for five years)."
+
+#, python-format
 msgid "%(pct)s pour cent de l'objectif d'épargne du mois"
 msgstr "%(pct)s percent of the month's savings goal"
 
@@ -1195,6 +1215,10 @@ msgid "%(unique_count)s opérations à importer, %(duplicate_count)s doublons é
 msgstr "%(unique_count)s transactions to import, %(duplicate_count)s duplicates set aside."
 
 #, python-format
+msgid "%(unused)s dépassent le plafond disponible : ils ne sont pas déductibles cette année."
+msgstr "%(unused)s is over the available ceiling: it is not deductible this year."
+
+#, python-format
 msgid "%(usage_count)s transaction%(v)s"
 msgstr "%(usage_count)s transaction%(v)s"
 
@@ -1313,6 +1337,9 @@ msgstr "1. Review"
 msgid "100 %% local"
 msgstr "100%% local"
 
+msgid "12 000 € de base, davantage dans certains cas (première année, enfants, invalidité)."
+msgstr "€12,000 as a base, more in some cases (first year, children, disability)."
+
 msgid "12 mois"
 msgstr "12 months"
 
@@ -1321,6 +1348,10 @@ msgstr "2. Set the course"
 
 msgid "3. Le cap est fixé"
 msgstr "3. The course is set"
+
+#, python-format
+msgid "50 %% aujourd'hui ; un amendement au projet de loi de finances 2027 propose 40 %% pour certaines dépenses."
+msgstr "50%% today; an amendment to the 2027 finance bill proposes 40%% for some expenses."
 
 msgid "500 caractères au maximum."
 msgstr "500 characters at most."
@@ -1613,6 +1644,9 @@ msgstr "Undo the last one"
 msgid "Année"
 msgstr "Year"
 
+msgid "Année des revenus"
+msgstr "Income year"
+
 msgid "Année précédente"
 msgstr "Previous year"
 
@@ -1678,6 +1712,9 @@ msgstr "Item"
 
 msgid "Assez long."
 msgstr "Long enough."
+
+msgid "Assistance informatique à domicile"
+msgstr "IT help at home"
 
 msgid "Assurance auto"
 msgstr "Car insurance"
@@ -1821,6 +1858,9 @@ msgstr "No results for “%(query)s”."
 msgid "Aucun utilisateur."
 msgstr "No users."
 
+msgid "Aucun versement pris en compte."
+msgstr "No payment taken into account."
+
 msgid "Aucun versement régulier"
 msgstr "No regular deposit"
 
@@ -1861,6 +1901,9 @@ msgstr "No data on the months of this period."
 
 msgid "Aucune dépense dans cette recherche."
 msgstr "No expense in this search."
+
+msgid "Aucune dépense saisie."
+msgstr "No spending entered."
 
 msgid "Aucune dépense sur cette période."
 msgstr "No expenses in this period."
@@ -1921,6 +1964,9 @@ msgstr "No rule yet."
 msgid "Aucune règle pour l'instant. Ajoutes-en une ci-dessus, ou valide des transactions dans La Savane pour qu'une règle te soit proposée automatiquement."
 msgstr "No rule yet. Add one above, or validate transactions in La Savane so that a rule is suggested to you automatically."
 
+msgid "Aucune réduction obtenue."
+msgstr "No reduction obtained."
+
 msgid "Aucune sauvegarde pour l'instant"
 msgstr "No backup yet"
 
@@ -1963,11 +2009,26 @@ msgstr "Other amount…"
 msgid "Autres"
 msgstr "Others"
 
+msgid "Autres crédits d'impôt"
+msgstr "Other tax credits"
+
+msgid "Autres dons à des organismes d'intérêt général"
+msgstr "Other donations to public-interest bodies"
+
 msgid "Autres frais de voyage"
 msgstr "Other travel costs"
 
 msgid "Autres revenus"
 msgstr "Other income"
+
+msgid "Autres revenus nets imposables du foyer"
+msgstr "Other net taxable income of the household"
+
+msgid "Autres réductions d'impôt"
+msgstr "Other tax reductions"
+
+msgid "Autres réductions et crédits"
+msgstr "Other reductions and credits"
 
 msgid "Autres taxes"
 msgstr "Other taxes"
@@ -1977,6 +2038,9 @@ msgstr "Progress of the ritual"
 
 msgid "Avant"
 msgstr "Before"
+
+msgid "Avantage du quotient familial plafonné"
+msgstr "Family quotient advantage capped"
 
 #, python-format
 msgid "Avec ces piliers, %(amount)s peuvent partir de côté."
@@ -2018,6 +2082,9 @@ msgstr "Notices of the month"
 
 msgid "Banque"
 msgstr "Bank"
+
+msgid "Barème provisoire"
+msgstr "Provisional scale"
 
 msgid "Basculer entre thème clair et sombre"
 msgstr "Switch between light and dark theme"
@@ -2180,6 +2247,9 @@ msgstr "Card"
 msgid "Cadeaux"
 msgstr "Gifts"
 
+msgid "Calculer"
+msgstr "Calculate"
+
 msgid "Cantine et repas au travail"
 msgstr "Canteen and work meals"
 
@@ -2315,6 +2385,9 @@ msgstr "What you filed during this visit, what is left, and the journal of your 
 
 msgid "Ce que tu sors de l'épargne pour financer ce mois"
 msgstr "What you take out of savings to fund this month"
+
+msgid "Ce que ça change"
+msgstr "What it changes"
 
 msgid "Ce qui a été fixé au dernier rituel"
 msgstr "What was set at the last ritual"
@@ -2693,6 +2766,9 @@ msgstr "Amount column"
 msgid "Colonnes"
 msgstr "Columns"
 
+msgid "Combien verser au PER"
+msgstr "How much to pay into the PER"
+
 msgid "Comment Twiga reconnaît le mode"
 msgstr "How Twiga recognizes the mode"
 
@@ -2861,6 +2937,9 @@ msgstr "Copy the previous month"
 msgid "Couleur"
 msgstr "Color"
 
+msgid "Couple (mariés ou pacsés)"
+msgstr "Couple (married or civil partners)"
+
 msgid "Courant"
 msgstr "Checking"
 
@@ -2869,6 +2948,22 @@ msgstr "Groceries"
 
 msgid "Courses par rayon — 12 derniers mois"
 msgstr "Groceries by aisle — last 12 months"
+
+msgid "Coût réel"
+msgstr "Real cost"
+
+#, python-format
+msgid "Crèche, assistante maternelle : crédit d'impôt de 50 %% des dépenses, jusqu'à 3 500 € par enfant de moins de 6 ans."
+msgstr "Nursery, childminder: tax credit of 50%% of the spending, up to €3,500 per child under 6."
+
+msgid "Crédit d'impôt : remboursé même si tu n'es pas imposable. Le plafond global comprend les sous-plafonds ci-dessous."
+msgstr "Tax credit: refunded even if you do not pay tax. The overall ceiling includes the sub-ceilings below."
+
+msgid "Crédit d'impôt garde d'enfant"
+msgstr "Childcare tax credit"
+
+msgid "Crédit d'impôt services à la personne"
+msgstr "Personal services tax credit"
 
 msgid "Créer"
 msgstr "Create"
@@ -2901,6 +2996,12 @@ msgstr "Ctrl+K searches for a transaction, a category or a project."
 
 msgid "Cuisiner pour deux repas à la fois"
 msgstr "Cook for two meals at once"
+
+msgid "Cumul"
+msgstr "Cumulative"
+
+msgid "Cumul impôt"
+msgstr "Tax to date"
 
 msgid "D'après les droits de l'application."
 msgstr "From the rights of the application."
@@ -3072,6 +3173,12 @@ msgstr "Give it a name, a target amount and a deadline: Twiga works out the mont
 msgid "Données"
 msgstr "Data"
 
+msgid "Dons"
+msgstr "Donations"
+
+msgid "Dons d'aide aux personnes en difficulté"
+msgstr "Donations to help people in difficulty"
+
 msgid "Dons et associations"
 msgstr "Donations and charities"
 
@@ -3157,8 +3264,14 @@ msgstr "Shift income"
 msgid "Décide ce que Twiga propose comme ressources du mois dans Le Cap : un compte qui reçoit les virements, ou un montant fixe."
 msgstr "Decide what Twiga suggests as the month's income in Le Cap: an account that receives the transfers, or a fixed amount."
 
+msgid "Décote"
+msgstr "Tax reduction (décote)"
+
 msgid "Découvrir cet écran ?"
 msgstr "Discover this screen?"
+
+msgid "Déduction PER"
+msgstr "PER deduction"
 
 msgid "Déficit couvert"
 msgstr "Deficit covered"
@@ -3166,8 +3279,14 @@ msgstr "Deficit covered"
 msgid "Déficit couvert par le prélèvement sur épargne."
 msgstr "Deficit covered by the withdrawal from savings."
 
+msgid "Déjà nets de charges (revenus fonciers, par exemple). Laisser vide s'il n'y en a pas."
+msgstr "Already net of expenses (rental income, for example). Leave empty if there is none."
+
 msgid "Déjà prélevé ce mois"
 msgstr "Already withdrawn this month"
+
+msgid "Déjà prélevé à la source"
+msgstr "Already withheld at source"
 
 msgid "Déjà prélevés ce mois"
 msgstr "Already debited this month"
@@ -3236,6 +3355,9 @@ msgstr "Spending: %(expenses)s | Income: %(incomes)s"
 #, python-format
 msgid "Dépenses de %(account)s seulement."
 msgstr "Spending of %(account)s only."
+
+msgid "Dépenses de l'année"
+msgstr "Spending for the year"
 
 msgid "Dépenses exceptionnelles"
 msgstr "Exceptional expenses"
@@ -3369,6 +3491,9 @@ msgstr[1] "They are waiting for you in La Savane: about %(m)s minutes."
 msgid "Emplacement"
 msgstr "Location"
 
+msgid "Emploi à domicile (ménage, garde à domicile, soutien scolaire...)"
+msgstr "Home employment (cleaning, home childcare, tutoring...)"
+
 #, python-format
 msgid "En %(month)s :"
 msgstr "In %(month)s:"
@@ -3430,8 +3555,17 @@ msgstr "Still to sort"
 msgid "Enfants"
 msgstr "Children"
 
+msgid "Enfants de moins de 6 ans concernés"
+msgstr "Children under 6 concerned"
+
+msgid "Enfants à charge"
+msgstr "Dependent children"
+
 msgid "Enregistrer"
 msgstr "Save"
+
+msgid "Enregistrer cette année"
+msgstr "Save this year"
 
 msgid "Enregistrer l'affichage"
 msgstr "Save the display"
@@ -3447,6 +3581,9 @@ msgstr "Save my display"
 
 msgid "Enregistrer un paiement émis"
 msgstr "Record an issued payment"
+
+msgid "Enregistré. Tu peux compléter cette année chaque mois."
+msgstr "Saved. You can complete this year month by month."
 
 msgid "Ensuite"
 msgstr "Next"
@@ -3511,6 +3648,18 @@ msgstr "Essential, Choice, Unexpected, from the tightest to the calmest. Open a 
 msgid "Est-ce que le foyer épargne ?"
 msgstr "Is the household saving?"
 
+msgid "Estimation indicative, pas un avis d'imposition. Le PER diffère l'impôt : les sommes retirées seront imposées à la sortie. Ne sont pas pris en compte : frais réels, réductions d'impôt (dons, investissements), parent isolé, garde alternée, contribution sur les hauts revenus."
+msgstr "Indicative estimate, not a tax notice. The PER defers tax: sums withdrawn will be taxed on the way out. Not taken into account: actual expenses, tax reductions (donations, investments), single parent, shared custody, high-income contribution."
+
+msgid "Estimer l'impôt sur le revenu, l'effet d'un PER et d'un salarié à domicile."
+msgstr "Estimate income tax and the effect of a PER and a home employee."
+
+msgid "Estimer l'impôt, un PER, un salarié à domicile"
+msgstr "Estimate tax, a PER, a home employee"
+
+msgid "Estimé"
+msgstr "Estimated"
+
 #, python-format
 msgid "Et %(n)s autre à décider : un éditeur s'en charge."
 msgid_plural "Et %(n)s autres à décider : un éditeur s'en charge."
@@ -3564,9 +3713,6 @@ msgstr "Export and back up"
 
 msgid "Facture PDF de l'appli du magasin : les lignes sont proposées seules, rayon compris, à vérifier. Ticket papier : photographie-le à plat et bien éclairé — la lecture d'une photo est moins fiable qu'un PDF, vérifie chaque ligne."
 msgstr "PDF invoice from the shop's app: the lines are proposed on their own, aisle included, to be checked. Paper receipt: photograph it flat and well lit — reading a photo is less reliable than a PDF, check every line."
-
-msgid "Photographier un ticket"
-msgstr "Photograph a receipt"
 
 msgid "Faire le point"
 msgstr "Take stock"
@@ -3652,6 +3798,9 @@ msgstr "Active filters"
 
 msgid "Filtres et actions"
 msgstr "Filters and actions"
+
+msgid "Fin de la tranche"
+msgstr "End of bracket"
 
 msgid "Fixe ce que tu veux mettre de côté. Une alerte te prévient si le plan ne tient pas."
 msgstr "Set what you want to put aside. An alert warns you if the plan does not hold."
@@ -3740,6 +3889,9 @@ msgstr "Supported formats: QIF (HomeBank export), CSV from most banks, OFX. Dupl
 msgid "Fournitures scolaires"
 msgstr "School supplies"
 
+msgid "Foyer"
+msgstr "Household"
+
 #, python-format
 msgid "Foyer d'%(names)s"
 msgstr "Household of %(names)s"
@@ -3747,6 +3899,9 @@ msgstr "Household of %(names)s"
 #, python-format
 msgid "Foyer de %(names)s"
 msgstr "Household of %(names)s"
+
+msgid "Frais de scolarité, hébergement en EHPAD, cotisations syndicales... : saisis le montant déjà calculé."
+msgstr "School fees, care home, union dues...: enter the amount already calculated."
 
 msgid "Frais de tenue de compte et cartes"
 msgstr "Account and card fees"
@@ -3762,6 +3917,9 @@ msgstr "Merge"
 
 msgid "Fusionner les doublons"
 msgstr "Merge duplicates"
+
+msgid "Garde d'enfant hors domicile"
+msgstr "Childcare outside the home"
 
 msgid "Garde et école"
 msgstr "Childcare and school"
@@ -4010,6 +4168,16 @@ msgstr "Unexpected expenses this month:"
 msgid "Imprévus et divers"
 msgstr "Unexpected and miscellaneous"
 
+#, python-format
+msgid "Impôt de %(net)s, dont %(withheld)s déjà prélevé à la source."
+msgstr "Tax of %(net)s, of which %(withheld)s already withheld at source."
+
+msgid "Impôt net"
+msgstr "Net tax"
+
+msgid "Impôt selon le barème"
+msgstr "Tax from the scale"
+
 msgid "Impôt sur le revenu"
 msgstr "Income tax"
 
@@ -4038,6 +4206,9 @@ msgstr "Enter the check number, or pick a payment means such as Wero or PayPal. 
 
 msgid "Indique quels virements comptent comme ressources du mois, sur quel compte ils arrivent et à quel jour ton budget démarre."
 msgstr "Say which transfers count as the month's resources, which account they land on and which day your budget starts."
+
+msgid "Indique ton plafond disponible (avis d'impôt) pour voir quels versements sont intéressants."
+msgstr "Enter your available ceiling (tax notice) to see which payments are worthwhile."
 
 msgid "Indique un montant cible supérieur à 0."
 msgstr "Enter a target amount above 0."
@@ -4137,6 +4308,10 @@ msgstr "Journal"
 #, python-format
 msgid "Jusqu'au %(date)s"
 msgstr "Until %(date)s"
+
+#, python-format
+msgid "Jusqu'à %(room)s versés, chaque euro économise %(rate)s ; au-delà, il économise moins."
+msgstr "Up to %(room)s paid in, each euro saves %(rate)s; beyond that, it saves less."
 
 msgid "Juste dépassé"
 msgstr "Just exceeded"
@@ -4418,6 +4593,9 @@ msgstr "The button opens a form: name, type and starting balance. The account sh
 msgid "Le budget %(name)s est à surveiller, les autres sont dans les clous."
 msgstr "The %(name)s budget needs watching, the others are on track."
 
+msgid "Le calcul"
+msgstr "The calculation"
+
 #, python-format
 msgid "Le cap a bougé : le pilier %(pillar)s a dépassé son plan."
 msgstr "The cap moved: the %(pillar)s pillar went past its plan."
@@ -4464,11 +4642,22 @@ msgstr[1] "Cheque no. %(number)s has been waiting to be debited for %(n)s days."
 msgid "Le compte, la catégorie, le mode de paiement et une note : tout ce qu'il faut savoir sur la ligne choisie."
 msgstr "The account, category, payment method and a note: everything about the selected row."
 
+msgid "Le coût réel est le versement moins l'impôt économisé. Le PER diffère l'impôt : les sommes retirées seront imposées à la sortie."
+msgstr "The real cost is the payment minus the tax saved. The PER defers tax: sums withdrawn will be taxed on the way out."
+
 msgid "Le crayon change le nom et l'icône, la corbeille supprime le mode. Les opérations déjà rangées ne changent pas."
 msgstr "The pencil changes the name and the icon, the bin deletes the mode. Operations already filed do not change."
 
 msgid "Le crayon change le nom, le type ou le solde initial. La corbeille supprime le compte, après confirmation."
 msgstr "The pencil changes the name, the type or the initial balance. The bin deletes the account, after you confirm."
+
+#, python-format
+msgid "Le cumul de la fiche (%(month)s) est de %(declared)s, le calcul donne %(computed)s : vérifie les nets et les taux saisis."
+msgstr "The payslip's cumulative figure (%(month)s) is %(declared)s, the calculation gives %(computed)s: check the net amounts and rates you entered."
+
+#, python-format
+msgid "Le cumul de la fiche (%(month)s, %(amount)s) correspond au calcul."
+msgstr "The payslip's cumulative figure (%(month)s, %(amount)s) matches the calculation."
 
 msgid "Le degré de confiance"
 msgstr "The confidence level"
@@ -4612,6 +4801,9 @@ msgstr "The summary of what you just decided: resources, pillars, target savings
 msgid "Le réglage par défaut se change dans les paramètres"
 msgstr "The default setting is changed in the settings"
 
+msgid "Le résultat apparaît ici"
+msgstr "The result appears here"
+
 msgid "Le résumé du lot"
 msgstr "The batch summary"
 
@@ -4638,6 +4830,9 @@ msgstr "Each account's balance comes from the initial balance and the imported o
 
 msgid "Le tableau compare chaque pilier au prévu. Clique Essentiel ou Choix pour voir les catégories derrière."
 msgstr "The table compares each pillar to the plan. Click Needs or Wants to see the categories behind."
+
+msgid "Le taux prélevé chaque mois sur le salaire. Ignoré si la paie est saisie mois par mois."
+msgstr "The rate withheld from the salary each month. Ignored if pay is entered month by month."
 
 msgid "Le texte et les boutons gardent leur taille : seul l'espace entre les éléments change."
 msgstr "Text and buttons keep their size: only the space between elements changes."
@@ -4706,6 +4901,10 @@ msgstr "Fixed charges"
 
 msgid "Les chiffres de la période"
 msgstr "The figures of the period"
+
+#, python-format
+msgid "Les chiffres des revenus %(year)s viennent du projet de loi de finances, pas encore voté. Ils seront à mettre à jour à sa promulgation."
+msgstr "The figures for %(year)s income come from the finance bill, which has not been passed yet. They will need updating once it is enacted."
 
 msgid "Les chiffres et les graphiques de la question choisie, pour la période et le compte retenus."
 msgstr "The figures and charts of the chosen question, for the selected period and account."
@@ -5047,6 +5246,9 @@ msgstr "Now"
 msgid "Maison et loisirs"
 msgstr "Home and leisure"
 
+msgid "Manquant"
+msgstr "Missing"
+
 msgid "Marquer ces opérations comme imprévues (« Le Cap ») ?"
 msgstr "Mark these transactions as unexpected (“Le Cap”)?"
 
@@ -5213,6 +5415,10 @@ msgstr "Current month, last month, 90 days or your own dates: the whole Panorama
 msgid "Mois précédent"
 msgstr "Previous month"
 
+#, python-format
+msgid "Mois sautés avant le dernier mois saisi, comptés à 0 : %(names)s."
+msgstr "Months skipped before the last month entered, counted as 0: %(names)s."
+
 msgid "Mois suivant"
 msgstr "Next month"
 
@@ -5338,11 +5544,17 @@ msgstr "Payment method (if not a check)"
 msgid "Moyenne : %(amount)s"
 msgstr "Average: %(amount)s"
 
+msgid "Mutualiser les plafonds du couple"
+msgstr "Pool the couple's ceilings"
+
 msgid "Mutuelle"
 msgstr "Health insurance top-up"
 
 msgid "Médecin et spécialistes"
 msgstr "Doctor and specialists"
+
+msgid "Même avec tout le plafond, il resterait un solde à payer."
+msgstr "Even with the whole ceiling, there would still be a balance to pay."
 
 #, python-format
 msgid "Même montant (%(amount)s) et même rythme chaque mois."
@@ -5372,6 +5584,16 @@ msgstr "Net"
 #, python-format
 msgid "Net : %(net)s. Touche une ligne pour l'ouvrir."
 msgstr "Net: %(net)s. Touch a line to open it."
+
+msgid "Net imposable"
+msgstr "Net taxable"
+
+#, python-format
+msgid "Net imposable de l'année : %(amount)s."
+msgstr "Net taxable for the year: %(amount)s."
+
+msgid "Net imposable de la fiche de paie et taux de prélèvement du mois. Le « cumul impôt » de la fiche est facultatif : il sert à vérifier la saisie. Un mois sans taux reprend celui du précédent, et les mois à venir sont estimés comme le dernier mois saisi."
+msgstr "Net taxable pay from the payslip and the month's withholding rate. The payslip's \"tax to date\" figure is optional: it is used to check what you entered. A month without a rate takes the previous month's, and upcoming months are estimated like the last month entered."
 
 msgid "Nom"
 msgstr "Name"
@@ -5631,6 +5853,9 @@ msgstr "Where the money goes"
 msgid "Où partent les dépenses"
 msgstr "Where the expenses go"
 
+msgid "PER"
+msgstr "PER"
+
 #, python-format
 msgid "Page %(page)s / %(total)s"
 msgstr "Page %(page)s / %(total)s"
@@ -5647,6 +5872,10 @@ msgstr "Next page"
 
 msgid "Pages"
 msgstr "Pages"
+
+#, python-format
+msgid "Paie mois par mois, déclarant %(n)s"
+msgstr "Pay month by month, taxpayer %(n)s"
 
 msgid "Paiement"
 msgstr "Payment"
@@ -5703,6 +5932,9 @@ msgstr "Start from what %(month)s cost"
 #, python-format
 msgid "Partir du plan de %(month)s"
 msgstr "Start from the plan of %(month)s"
+
+msgid "Parts de quotient familial"
+msgstr "Family quotient parts"
 
 msgid "Pas assez de données pour afficher le flux financier sur cette période."
 msgstr "Not enough data to show the cash flow over this period."
@@ -5771,8 +6003,20 @@ msgstr "Net worth"
 msgid "Personnalisé"
 msgstr "Custom"
 
+msgid "Personne seule"
+msgstr "Single person"
+
+msgid "Petit bricolage"
+msgstr "Small DIY jobs"
+
+msgid "Petits travaux de jardinage"
+msgstr "Small gardening jobs"
+
 msgid "Pharmacie"
 msgstr "Pharmacy"
+
+msgid "Photographier un ticket"
+msgstr "Photograph a receipt"
 
 msgid "Pilier"
 msgstr "Pillar"
@@ -5786,6 +6030,32 @@ msgstr "Cap pillar"
 msgid "Placements"
 msgstr "Investments"
 
+msgid "Plafond complet"
+msgstr "Full ceiling"
+
+#, python-format
+msgid "Plafond disponible : %(ceiling)s."
+msgstr "Available ceiling: %(ceiling)s."
+
+msgid "Plafond disponible, déclarant 1"
+msgstr "Available ceiling, filer 1"
+
+msgid "Plafond disponible, déclarant 2"
+msgstr "Available ceiling, filer 2"
+
+#, python-format
+msgid "Plafond encore disponible : %(remaining)s. En le versant en entier, l'économie serait de %(full)s."
+msgstr "Ceiling still available: %(remaining)s. Paying it in full would save %(full)s."
+
+msgid "Plafond global de dépenses"
+msgstr "Overall spending ceiling"
+
+msgid "Plafonnement du quotient familial par demi-part"
+msgstr "Family quotient cap per half-part"
+
+msgid "Plan d'épargne retraite (PER)"
+msgstr "Retirement savings plan (PER)"
+
 msgid "Plan non fixé"
 msgstr "Plan not set"
 
@@ -5794,6 +6064,9 @@ msgstr "Plan holds"
 
 msgid "Plan, cap et charges fixes"
 msgstr "Plan, cap and fixed charges"
+
+msgid "Plancher et plafond de l'abattement de 10 %"
+msgstr "Floor and ceiling of the 10% allowance"
 
 msgid "Plus"
 msgstr "More"
@@ -5886,6 +6159,10 @@ msgid "Pour le foyer"
 msgstr "For the household"
 
 #, python-format
+msgid "Pour ramener le solde à zéro, il faut verser environ %(amount)s."
+msgstr "To bring the balance down to zero, you need to pay in about %(amount)s."
+
+#, python-format
 msgid "Pour tenir %(date)s"
 msgstr "To hold %(date)s"
 
@@ -5949,6 +6226,9 @@ msgstr "Projects: %(v)s%(routine_project_savings)s this month"
 msgid "Projets — Twiga"
 msgstr "Projects — Twiga"
 
+msgid "Proposition introuvable"
+msgstr "Suggestion not found"
+
 msgid "Propositions, d'un toucher"
 msgstr "Suggestions, one touch"
 
@@ -5961,6 +6241,13 @@ msgstr "Previous"
 msgid "Préférences"
 msgstr "Preferences"
 
+msgid "Prélevé"
+msgstr "Withheld"
+
+#, python-format
+msgid "Prélevé jusqu'au dernier mois saisi (%(month)s) : %(amount)s."
+msgstr "Withheld up to the last month entered (%(month)s): %(amount)s."
+
 msgid "Prélèvement"
 msgstr "Direct debit"
 
@@ -5972,6 +6259,13 @@ msgstr "Withdrawal from savings planned this month"
 
 msgid "Prélèvement sur épargne."
 msgstr "Savings withdrawal."
+
+msgid "Prélèvement à la source"
+msgstr "Withholding at source"
+
+#, python-format
+msgid "Prélèvement à la source, déclarant %(n)s"
+msgstr "Withholding at source, taxpayer %(n)s"
 
 msgid "Préparer"
 msgstr "Prepare"
@@ -6302,6 +6596,9 @@ msgstr "Put back in La Savane (not validated)"
 msgid "Remettre les piliers à plat"
 msgstr "Reset the pillars"
 
+msgid "Remplis les revenus et ce que tu veux tester (versement PER, salarié à domicile), puis lance le calcul. « Enregistrer cette année » garde la paie mois par mois et les réglages pour les compléter plus tard ; sans enregistrer, les chiffres restent dans l'adresse de la page."
+msgstr "Fill in the income and what you want to test (PER payment, home employee), then run the calculation. \"Save this year\" keeps the monthly pay and the settings so you can complete them later; without saving, the figures stay in the page address."
+
 msgid "Renommer ou supprimer"
 msgstr "Rename or delete"
 
@@ -6408,6 +6705,15 @@ msgstr "Left this month"
 msgid "Reste à répartir"
 msgstr "Left to allocate"
 
+msgid "Retenu jusqu'à 500 € par an."
+msgstr "Counted up to €500 a year."
+
+msgid "Retenue jusqu'à 3 000 € par an."
+msgstr "Counted up to €3,000 a year."
+
+msgid "Retenus jusqu'à 5 000 € par an."
+msgstr "Counted up to €5,000 a year."
+
 msgid "Retire un filtre ou change de période."
 msgstr "Remove a filter or change the period."
 
@@ -6450,11 +6756,21 @@ msgstr "Find a line"
 msgid "Revenir à Mon mois"
 msgstr "Back to Mon mois"
 
+msgid "Revenu imposable"
+msgstr "Taxable income"
+
 msgid "Revenu, pas une dépense — exclure de l'écran Budgets"
 msgstr "Income, not an expense — exclude from the Budgets screen"
 
 msgid "Revenus"
 msgstr "Income"
+
+#, python-format
+msgid "Revenus %(year)s, impôt payé en %(next)s."
+msgstr "%(year)s income, tax paid in %(next)s."
+
+msgid "Revenus de l'année"
+msgstr "Income for the year"
 
 msgid "Revoir la visite de bienvenue"
 msgstr "Replay the welcome tour"
@@ -6612,6 +6928,20 @@ msgstr "Reassign and delete \"%(name)s\"?"
 msgid "Récemment rapprochés"
 msgstr "Recently matched"
 
+msgid "Réduction d'impôt : elle ne peut pas dépasser l'impôt dû, et l'excédent est perdu."
+msgstr "Tax reduction: it cannot exceed the tax due, and any excess is lost."
+
+#, python-format
+msgid "Réduction de 66 %%, dans la limite de 20 %% du revenu imposable."
+msgstr "66%% reduction, within 20%% of taxable income."
+
+#, python-format
+msgid "Réduction de 75 %% jusqu'à 2 000 € de dons, puis 66 %%."
+msgstr "75%% reduction up to €2,000 of donations, then 66%%."
+
+msgid "Réductions d'impôt (dons et autres)"
+msgstr "Tax reductions (donations and others)"
+
 msgid "Réel"
 msgstr "Actual"
 
@@ -6723,6 +7053,22 @@ msgstr "Enter a keyword to see what it catches."
 msgid "Salaire"
 msgstr "Salary"
 
+msgid "Salaire net imposable, déclarant 1"
+msgstr "Net taxable salary, filer 1"
+
+msgid "Salaire net imposable, déclarant 2"
+msgstr "Net taxable salary, filer 2"
+
+msgid "Salaire net, cotisations et charges comprises, après déduction des aides perçues."
+msgstr "Net salary, contributions and charges included, after deducting any aid received."
+
+#, python-format
+msgid "Salaires après abattement de 10 %%"
+msgstr "Salaries after the 10%% allowance"
+
+msgid "Sans PER, services ni dons"
+msgstr "Without PER, services or donations"
+
 msgid "Sans budget"
 msgstr "No budget"
 
@@ -6745,6 +7091,9 @@ msgstr "Without suggestion"
 
 msgid "Sans suggestion, choisis une catégorie."
 msgstr "No suggestion, choose a category."
+
+msgid "Sans versement, tu n'as déjà rien à payer à la rentrée."
+msgstr "Without any payment, you already have nothing to pay in the autumn."
 
 msgid "Santé"
 msgstr "Health"
@@ -6789,6 +7138,9 @@ msgstr "Seven ways to read it"
 msgid "Services en ligne"
 msgstr "Online services"
 
+msgid "Services à la personne"
+msgstr "Personal services"
+
 msgid "Session fermée."
 msgstr "Session closed."
 
@@ -6803,6 +7155,15 @@ msgstr "Shopping"
 
 msgid "Si le libellé contient"
 msgstr "If the label contains"
+
+msgid "Simulateur d'impôt"
+msgstr "Tax simulator"
+
+msgid "Simulateur d'impôt — Twiga"
+msgstr "Tax simulator — Twiga"
+
+msgid "Situation"
+msgstr "Situation"
 
 msgid "Soin de la personne"
 msgstr "Personal care"
@@ -6820,14 +7181,23 @@ msgstr "Account balance after the import: <span class=\"amount-blur font-semibol
 msgid "Solde du compte vérifié"
 msgstr "Account balance checked"
 
+msgid "Solde ensuite"
+msgstr "Balance afterwards"
+
 msgid "Solde initial (avant la 1ère opération importée)"
 msgstr "Initial balance (before the 1st imported transaction)"
 
 msgid "Solde initial (manuel)"
 msgstr "Initial balance (manual)"
 
+msgid "Solde nul"
+msgstr "Balance is zero"
+
 msgid "Solde total"
 msgstr "Total balance"
+
+msgid "Solde à zéro"
+msgstr "Zero balance"
 
 msgid "Solde, recettes, dépenses, résultat, taux d'épargne et opérations à trier. La case Décaler recettes avance les recettes du mois précédent."
 msgstr "Balance, income, expenses, result, savings rate and operations to sort. The Shift income box lines up the previous month's income with this month's spending."
@@ -6921,6 +7291,9 @@ msgstr "Delete this project"
 msgid "Supprimer ce projet ?"
 msgstr "Delete this project?"
 
+msgid "Supprimer ce qui est enregistré pour cette année ?"
+msgstr "Delete what is saved for this year?"
+
 msgid "Supprimer cette ligne"
 msgstr "Delete this line"
 
@@ -6942,6 +7315,9 @@ msgstr "Permanently delete the account \"%(name)s\"?"
 
 msgid "Supprimer définitivement les opérations sélectionnées ? Cette action est irréversible."
 msgstr "Permanently delete the selected transactions? This action cannot be undone."
+
+msgid "Supprimer l'année"
+msgstr "Delete this year"
 
 #, python-format
 msgid "Supprimer l'utilisateur %(username)s ? Cette action est irréversible."
@@ -6981,6 +7357,13 @@ msgstr "Out of %(planned)s planned — %(real)s received to date"
 
 msgid "Sur cet appareil seulement."
 msgstr "On this device only."
+
+#, python-format
+msgid "Sur l'année, en estimant les mois à venir comme le dernier mois saisi : %(amount)s."
+msgstr "Over the year, estimating upcoming months like the last month entered: %(amount)s."
+
+msgid "Sur l'avis d'impôt, rubrique « Plafond épargne retraite », reports compris."
+msgstr "On the tax notice, \"Plafond épargne retraite\" line, carry-overs included."
 
 #, python-format
 msgid "Sur les 12 derniers mois : %(amount)s mis de côté, soit %(rate)s des recettes et %(avg)s par mois en moyenne."
@@ -7068,6 +7451,13 @@ msgstr "Type an amount, or step it by 10, 50 or 100 EUR."
 msgid "Tape un mot, par exemple loyer, sauvegarde ou une langue : les cartes qui ne correspondent pas se cachent."
 msgstr "Type a word, such as rent, backup or a language: the cards that do not match are hidden."
 
+msgid "Taux"
+msgstr "Rate"
+
+#, python-format
+msgid "Taux (%%)"
+msgstr "Rate (%%)"
+
 msgid "Taux d'épargne"
 msgstr "Savings rate"
 
@@ -7085,8 +7475,20 @@ msgstr "Savings rate (period)"
 msgid "Taux d'épargne (période) :"
 msgstr "Savings rate (period):"
 
+#, python-format
+msgid "Taux du crédit d'impôt (%%)"
+msgstr "Tax credit rate (%%)"
+
 msgid "Taux épargne"
 msgstr "Savings rate"
+
+#, python-format
+msgid "Taux, déclarant 1 (%%)"
+msgstr "Rate, filer 1 (%%)"
+
+#, python-format
+msgid "Taux, déclarant 2 (%%)"
+msgstr "Rate, filer 2 (%%)"
 
 msgid "Taxe foncière"
 msgstr "Property tax"
@@ -7186,6 +7588,9 @@ msgstr "Your password is still the default one. Choose a new one below to contin
 msgid "Ton nom et ton identifiant"
 msgstr "Your name and your username"
 
+msgid "Ton versement"
+msgstr "Your payment"
+
 msgid "Top dépenses :"
 msgstr "Top expenses:"
 
@@ -7198,6 +7603,10 @@ msgstr "Total"
 #, python-format
 msgid "Total : %(amount)s"
 msgstr "Total: %(amount)s"
+
+#, python-format
+msgid "Total annuel, avant l'abattement de 10 %%. Ignoré si la paie est saisie mois par mois."
+msgstr "Annual total, before the 10%% allowance. Ignored if pay is entered month by month."
 
 msgid "Total budgété"
 msgstr "Total budgeted"
@@ -7405,6 +7814,13 @@ msgstr "Process in bulk"
 
 msgid "Traiter normalement"
 msgstr "Process normally"
+
+msgid "Tranche"
+msgstr "Bracket"
+
+#, python-format
+msgid "Tranche marginale : %(marginal)s. Taux moyen d'imposition : %(average)s."
+msgstr "Marginal bracket: %(marginal)s. Average tax rate: %(average)s."
 
 #, python-format
 msgid "Transaction %(index)s : %(error)s"
@@ -7773,6 +8189,10 @@ msgstr "Only one restaurant a week"
 msgid "Un utilisateur \"%(username)s\" existe déjà."
 msgstr "A user \"%(username)s\" already exists."
 
+#, python-format
+msgid "Un versement jusqu'à %(room)s reste économisé à %(rate)s ; au-delà, chaque euro économise moins."
+msgstr "A payment of up to %(room)s still saves tax at %(rate)s; beyond that, each euro saves less."
+
 msgid "Un éditeur peut s'en charger."
 msgstr "An editor can take care of it."
 
@@ -7858,6 +8278,9 @@ msgstr "Holidays and travel"
 msgid "Valeur nette %(des)s"
 msgstr "Net worth %(des)s"
 
+msgid "Valeurs estimées par indexation :"
+msgstr "Values estimated by indexation:"
+
 msgid "Valider"
 msgstr "Validate"
 
@@ -7866,6 +8289,15 @@ msgstr "Validate category"
 
 msgid "Valider la proposition"
 msgstr "Accept the suggestion"
+
+msgid "Versement"
+msgstr "Payment"
+
+msgid "Versement envisagé, déclarant 1"
+msgstr "Planned payment, filer 1"
+
+msgid "Versement envisagé, déclarant 2"
+msgstr "Planned payment, filer 2"
 
 #, python-format
 msgid "Versé depuis %(source)s"
@@ -8131,6 +8563,10 @@ msgid "celle proposée"
 msgstr "the proposed one"
 
 #, python-format
+msgid "crédit d'impôt de %(credit)s, remboursé même si tu n'es pas imposable."
+msgstr "tax credit of %(credit)s, refunded even if you do not pay tax."
+
+#, python-format
 msgid "d'%(label)s"
 msgstr "of %(label)s"
 
@@ -8290,6 +8726,10 @@ msgstr[1] "%(n)s days ago"
 msgid "il y a %(n)s min"
 msgstr "%(n)s min ago"
 
+#, python-format
+msgid "impôt de %(tax)s, soit un solde de %(balance)s."
+msgstr "tax of %(tax)s, i.e. a balance of %(balance)s."
+
 msgid "incertaine"
 msgstr "uncertain"
 
@@ -8436,6 +8876,10 @@ msgstr "shifted income"
 
 msgid "recettes − dépenses"
 msgstr "income − expenses"
+
+#, python-format
+msgid "réduction d'impôt de %(saving)s."
+msgstr "tax reduction of %(saving)s."
 
 #, python-format
 msgid "résultat %(amount)s"
@@ -8612,11 +9056,17 @@ msgstr "At the pace of %(month)s, this pillar would be used up to %(percent)s."
 msgid "À l'heure"
 msgstr "On time"
 
+msgid "À payer à la rentrée"
+msgstr "To pay in the autumn"
+
 msgid "À propos de Twiga"
 msgstr "About Twiga"
 
 msgid "À ranger"
 msgstr "To sort"
+
+msgid "À recevoir à la rentrée"
+msgstr "To receive in the autumn"
 
 msgid "À suivre"
 msgstr "Up next"
@@ -8668,6 +9118,9 @@ msgstr "Deadline %(date)s"
 #, python-format
 msgid "Échéance · %(date)s"
 msgstr "Deadline · %(date)s"
+
+msgid "Économie d'impôt"
+msgstr "Tax saved"
 
 msgid "Écrans de Plus"
 msgstr "Screens of Plus"
@@ -8857,5 +9310,45 @@ msgstr "≥ 90 %%"
 #~ msgid "Nom, mot de passe et sortie."
 #~ msgstr "Name, password and sign-out."
 
-msgid "Proposition introuvable"
-msgstr "Suggestion not found"
+#~ msgid "50 % aujourd'hui ; un amendement au projet de loi de finances 2027 propose 40 % pour certaines dépenses."
+#~ msgstr ""
+
+#~ msgid "Salaires après abattement de 10 %"
+#~ msgstr ""
+
+#~ msgid "Taux du crédit d'impôt (%)"
+#~ msgstr ""
+
+#~ msgid "Taux, déclarant 1 (%)"
+#~ msgstr ""
+
+#~ msgid "Taux, déclarant 2 (%)"
+#~ msgstr ""
+
+#~ msgid "Total annuel, avant l'abattement de 10 %."
+#~ msgstr ""
+
+#~ msgid "Crédit d'impôt salarié à domicile"
+#~ msgstr "Home employee tax credit"
+
+#~ msgid "Plafond de dépenses"
+#~ msgstr "Spending ceiling"
+
+#~ msgid "Salarié à domicile"
+#~ msgstr "Home employee"
+
+#~ msgid "Sans PER ni salarié"
+#~ msgstr "Without PER or employee"
+
+#~ msgid "%(year)s (impôt payé en %(next)s)"
+#~ msgstr "%(year)s (tax paid in %(next)s)"
+
+#~ msgid "Le taux prélevé chaque mois sur le salaire."
+#~ msgstr "The rate withheld from the salary each month."
+
+#~ msgid "Remplis les revenus et ce que tu veux tester (versement PER, salarié à domicile), puis lance le calcul. Rien n'est enregistré : les chiffres restent dans l'adresse de la page, pratique pour la mettre en favori."
+#~ msgstr "Fill in the income and what you want to test (PER payment, home employee), then run the calculation. Nothing is saved: the figures stay in the page address, handy for bookmarking it."
+
+#~ msgid "Total annuel, avant l'abattement de 10 %%."
+#~ msgstr "Annual total, before the 10%% allowance."
+

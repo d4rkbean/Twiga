@@ -118,9 +118,11 @@ def _seed_demo_data(db) -> dict[str, int]:
 
     rule = Rule(keyword="CARREFOUR", category_id=groceries.id)
     db.add(rule)
-    db.add(RuleSuggestion(keyword="PHARMACY", category_id=food.id, occurrences=3))
+    suggestion = RuleSuggestion(keyword="PHARMACY", category_id=food.id, occurrences=3)
+    db.add(suggestion)
     db.flush()
     ids["rule_id"] = rule.id
+    ids["suggestion_id"] = suggestion.id
 
     db.add(Budget(category_id=groceries.id, month=_month_start(0), amount=Decimal("300.00")))
     db.add(CapEntry(

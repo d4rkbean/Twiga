@@ -91,6 +91,8 @@ PAGES = [
     # Projects, recurring, checks, rules
     Page("/projects"),
     Page("/recurring"),
+    Page("/tax"),
+    Page("/tax", {"calc": "1", "s1": "60000", "s2": "55000", "pp1": "5000", "pc1": "10000"}),
     Page("/recurring/content", htmx=True),
     Page("/checks"),
     Page("/checks/list", htmx=True),
@@ -99,6 +101,8 @@ PAGES = [
     Page("/rules/head", htmx=True),
     Page("/rules/{rule_id}/row", htmx=True),
     Page("/rules/{rule_id}/edit", htmx=True),
+    Page("/rules/suggestions/{suggestion_id}/row", htmx=True),
+    Page("/rules/suggestions/{suggestion_id}/edit", htmx=True),
     # Reports
     Page("/reports"),
     Page("/reports/content", htmx=True),

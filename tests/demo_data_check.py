@@ -24,7 +24,7 @@ PASSWORD = os.environ.get("DEMO_PASSWORD", "demo-test-password")
 def demo():
     """Overrides the conftest fixture of the same name: the schema, then the demo household."""
     from backend.database import SessionLocal, engine
-    from backend.models import Category, ReceiptItem, Rule, Transaction, User
+    from backend.models import Category, ReceiptItem, Rule, RuleSuggestion, Transaction, User
     from tools import demo_data
 
     assert engine.url.database.endswith("_test"), "refusing to reset a database that is not a test one"
@@ -50,6 +50,7 @@ def demo():
             "transaction_id": db.scalars(select(ReceiptItem.transaction_id)).first(),
             "pending_transaction_id": db.scalars(select(Transaction.id).where(Transaction.validated.is_(False))).first(),
             "rule_id": db.scalars(select(Rule.id)).first(),
+            "suggestion_id": db.scalars(select(RuleSuggestion.id)).first(),
         }
 
 

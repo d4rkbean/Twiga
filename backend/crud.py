@@ -32,6 +32,8 @@ from backend.models import (
     RecurringPattern,
     Rule,
     RuleSuggestion,
+    TaxMonthEntry,
+    TaxYearSettings,
     Transaction,
     User,
 )
@@ -3024,11 +3026,18 @@ def set_user_password(db: Session, user_id: int, password: str, keep_session_id:
 
 
 def set_user_active(db: Session, user_id: int, is_active: bool) -> None:
+    # Deactivating an account closes its sessions for good: reactivating it later must
+    # not bring back a cookie issued before (for example the stolen one that was the
+    # reason for deactivating it). A fresh sign-in is needed.
+    from backend.sessions import close_other_sessions
+
     user = get_user(db, user_id)
     if user is None:
         return
     user.is_active = is_active
     db.commit()
+    if not is_active:
+        close_other_sessions(db, user_id, None)
 
 
 def delete_user(db: Session, user_id: int) -> None:
@@ -4479,3 +4488,77 @@ def delete_all_transactions(db: Session) -> int:
     count = db.execute(delete(Transaction)).rowcount or 0
     db.commit()
     return count
+
+
+# --- Simulateur d'impôt : données enregistrées par année ---------------------
+
+
+def get_tax_year(db: Session, year: int) -> tuple[dict, dict[int, dict[int, "tax.MonthInput"]]] | None:
+    """Réglages et paie mois par mois d'une année, ou None si rien n'est enregistré."""
+    from backend import tax
+
+    settings = db.execute(select(TaxYearSettings).where(TaxYearSettings.year == year)).scalar_one_or_none()
+    rows = db.execute(select(TaxMonthEntry).where(TaxMonthEntry.year == year)).scalars().all()
+    if settings is None and not rows:
+        return None
+    months: dict[int, dict[int, tax.MonthInput]] = {1: {}, 2: {}}
+    for row in rows:
+        months.setdefault(row.person, {})[row.month] = tax.MonthInput(
+            net=row.net_taxable, rate=row.rate, cumul=row.withheld_cumul
+        )
+    return dict(settings.params or {}) if settings else {}, months
+
+
+def save_tax_year(
+    db: Session, year: int, params: dict[str, str], months: dict[int, dict[int, "tax.MonthInput"]]
+) -> None:
+    """Remplace ce qui est enregistré pour l'année (delete-then-insert, façon `save_budgets`)."""
+    settings = db.execute(select(TaxYearSettings).where(TaxYearSettings.year == year)).scalar_one_or_none()
+    if settings is None:
+        db.add(TaxYearSettings(year=year, params=params, updated_at=datetime.utcnow()))
+    else:
+        settings.params = params
+        settings.updated_at = datetime.utcnow()
+    db.execute(delete(TaxMonthEntry).where(TaxMonthEntry.year == year))
+    for person, by_month in months.items():
+        for month, entry in by_month.items():
+            if entry.net is None and entry.rate is None and entry.cumul is None:
+                continue
+            db.add(
+                TaxMonthEntry(
+                    year=year,
+                    month=month,
+                    person=person,
+                    net_taxable=entry.net,
+                    rate=entry.rate,
+                    withheld_cumul=entry.cumul,
+                )
+            )
+    db.commit()
+
+
+def delete_tax_year(db: Session, year: int) -> None:
+    db.execute(delete(TaxMonthEntry).where(TaxMonthEntry.year == year))
+    db.execute(delete(TaxYearSettings).where(TaxYearSettings.year == year))
+    db.commit()
+
+
+def list_tax_years(db: Session) -> list[dict]:
+    """Les années enregistrées, de la plus récente à la plus ancienne, avec l'avancement."""
+    from backend import tax
+
+    years = set(db.execute(select(TaxYearSettings.year)).scalars().all())
+    years |= set(db.execute(select(TaxMonthEntry.year).distinct()).scalars().all())
+    summaries = []
+    for year in sorted(years, reverse=True):
+        _params, months = get_tax_year(db, year)
+        per_person = [tax.person_year(months.get(person, {})) for person in (1, 2)]
+        summaries.append(
+            {
+                "year": year,
+                "months": max(p.entered for p in per_person),
+                "last_month": max((p.last_entered or 0) for p in per_person) or None,
+                "withheld": sum((p.withheld_actual for p in per_person), Decimal("0")),
+            }
+        )
+    return summaries
