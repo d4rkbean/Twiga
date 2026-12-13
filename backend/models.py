@@ -513,7 +513,14 @@ class PendingCheck(Base):
     issued_date: Mapped[date] = mapped_column(Date)
     recipient: Mapped[str | None] = mapped_column(String(255), nullable=True)
     category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"))
-    account_id: Mapped[int] = mapped_column(ForeignKey("accounts.id"))
+    # Vide seulement pour une prévision : on ne sait pas encore d'où elle sortira.
+    account_id: Mapped[int | None] = mapped_column(ForeignKey("accounts.id"), nullable=True)
+    # Débit attendu : décide dans quel mois budgétaire la dépense pèse. Vide =
+    # dès que possible, à partir de la date d'émission.
+    planned_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # Prévision = pas encore payée : ni rapprochée, ni déduite de ce qui reste
+    # tant que l'utilisateur ne l'a pas passée en « engagée ».
+    is_forecast: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     matched_transaction_id: Mapped[int | None] = mapped_column(
         ForeignKey("transactions.id"), nullable=True
     )

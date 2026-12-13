@@ -1,0 +1,14 @@
+{#- Ce qu'on peut faire d'une dépense pas encore débitée. -#}
+{% macro postpone(pending_check) %}
+<button type="button" hx-post="/checks/{{ pending_check.id }}/postpone" hx-target="#checks-content" hx-swap="outerHTML"
+        class="chip">{{ _("Reporter d'un mois") }}</button>
+{% endmacro %}
+
+{% macro debit(pending_check, candidates) %}
+{% for tx in candidates %}
+<button type="button" hx-post="/checks/{{ pending_check.id }}/link/{{ tx.id }}" hx-target="#checks-content" hx-swap="outerHTML"
+        hx-confirm="{{ _("Rapprocher ce paiement avec cette opération ?") }}" class="chip">
+  {% trans date=tx.date | fr_date %}C'est débité le {{ date }}{% endtrans %} · {{ tx.label | truncate(28) }}
+</button>
+{% endfor %}
+{% endmacro %}

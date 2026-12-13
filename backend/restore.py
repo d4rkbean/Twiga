@@ -251,9 +251,11 @@ def _pending_check_fields(row: dict) -> dict:
         "payment_method": row.get("payment_method"),
         "amount": _parse_decimal(row.get("amount")),
         "issued_date": _parse_date(row["issued_date"]),
+        "planned_date": _parse_date(row["planned_date"]) if row.get("planned_date") else None,
+        "is_forecast": bool(row.get("is_forecast", False)),
         "recipient": row.get("recipient"),
         "category_id": row["category_id"],
-        "account_id": row["account_id"],
+        "account_id": row.get("account_id"),
         "matched_transaction_id": row.get("matched_transaction_id"),
         "matched_at": _parse_datetime(row.get("matched_at")),
     }

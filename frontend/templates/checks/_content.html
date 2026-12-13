@@ -5,6 +5,7 @@
 </span>
 {% endmacro %}
 
+{% import "checks/_actions.html" as actions %}
 <div id="checks-content" class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-start">
   <section data-tour="checks-pending" class="card p-0 overflow-hidden flex flex-col">
     <div class="flex items-baseline justify-between gap-2 px-4 pt-4 lg:px-6 lg:pt-6 pb-3">
@@ -27,6 +28,15 @@
         {% if pending_check.recipient %}
         <span class="text-xs text-secondary">{{ pending_check.recipient }}</span>
         {% endif %}
+        {% set item = upcoming_items[pending_check.id] %}
+        {% if pending_check.planned_date %}<span class="text-xs text-secondary">{% trans date=pending_check.planned_date | fr_date %}Débit prévu le {{ date }}{% endtrans %}</span>{% endif %}
+        {% if item.late %}<span class="badge badge-warning self-start mt-1">{% trans month=item.month_label %}Prévu en {{ month }}, pas débité{% endtrans %}</span>{% endif %}
+        {% if can_edit("/checks/create") %}
+        <div class="flex flex-wrap gap-2 pt-2">
+          {{ actions.postpone(pending_check) }}
+          {{ actions.debit(pending_check, debit_candidates[pending_check.id]) }}
+        </div>
+        {% endif %}
       </div>
       <div class="flex flex-col items-end gap-1 shrink-0">
         <span class="amount-blur font-bold tabular-nums text-primary">{{ pending_check.amount | eur }}</span>
@@ -48,6 +58,8 @@
     </p>
     {% endfor %}
   </section>
+
+  {% include "checks/_forecasts.html" %}
 
   {% if matched_checks %}
   <section data-tour="checks-matched" class="card p-0 overflow-hidden flex flex-col">

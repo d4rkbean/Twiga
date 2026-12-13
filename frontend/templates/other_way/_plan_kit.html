@@ -50,10 +50,12 @@
 {#- Une jauge. `spent` et `pending` sont des largeurs en %, `pace` le rythme du mois
     en % (le trait), `fill` la classe de couleur du verdict, `label` le texte lu
     par un lecteur d'écran. -#}
-{% macro gauge(spent, pending, fill, label, pace=none, height="h-2.5") -%}
+{% macro gauge(spent, pending, fill, label, pace=none, height="h-2.5", committed=0, forecast=0) -%}
 <div class="progress-base {{ height }} relative overflow-visible flex" role="img" aria-label="{{ label }}">
   <div class="progress-fill {{ fill }}" style="width: {{ spent }}%"></div>
   {% if pending %}<div class="h-full opacity-45 {{ fill }}" style="width: {{ pending }}%"></div>{% endif %}
+  {% if committed %}<div class="h-full gauge-committed" style="width: {{ committed }}%"></div>{% endif %}
+  {% if forecast %}<div class="h-full gauge-forecast" style="width: {{ forecast }}%"></div>{% endif %}
   {% if pace is not none %}<span aria-hidden="true" class="absolute -top-0.5 -bottom-0.5 w-0.5 rounded-full bg-primary" style="left: {{ pace }}%"></span>{% endif %}
 </div>
 {%- endmacro %}

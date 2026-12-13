@@ -25,7 +25,7 @@
 
   <section data-tour="checks-form" class="card flex flex-col gap-4">
     <div class="flex flex-col gap-1">
-      <h2 class="text-section-title">{{ _("Enregistrer un paiement émis") }}</h2>
+      <h2 class="text-section-title">{{ _("Enregistrer une dépense à venir") }}</h2>
       <p class="text-sm text-secondary max-w-prose">
         {{ _("Dès que ce paiement sera débité (montant retrouvé, ET numéro de chèque ou moyen de paiement identifié dans le libellé d'une opération importée), il sera automatiquement catégorisé — sans passer par La Savane. Utile aussi pour les paiements via un intermédiaire (Wero, PayPal...) dont le libellé bancaire ne dit jamais à qui/pourquoi.") }}
       </p>
@@ -35,29 +35,31 @@
       hx-target="#checks-content"
       hx-swap="outerHTML"
       class="flex flex-col gap-4"
-      x-data="{ method: '', account: '', parent: '', child: '', number: '' }"
-      hx-on::after-request="if (event.detail.successful) { this.reset(); Object.assign(Alpine.$data(this), { method: '', account: '', parent: '', child: '', number: '' }); }"
+      x-data="{ kind: 'committed', method: '', account: '', parent: '', child: '', number: '' }"
+      hx-on::after-request="if (event.detail.successful) { this.reset(); Object.assign(Alpine.$data(this), { kind: 'committed', method: '', account: '', parent: '', child: '', number: '' }); }"
     >
+      {% include "checks/_kind.html" %}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <label class="form-group">
+        <label class="form-group" x-show="kind === 'committed'">
           <span class="form-label">{{ _("Numéro de chèque (si chèque)") }}</span>
-          <input type="text" name="check_number" x-model="number" placeholder="{{ _("Numéro de chèque (si chèque)") }}" autocomplete="off" class="input-base" />
+          <input type="text" name="check_number" :disabled="kind !== 'committed'" x-model="number" placeholder="{{ _("Numéro de chèque (si chèque)") }}" autocomplete="off" class="input-base" />
         </label>
         <label class="form-group">
           <span class="form-label">{{ _("Montant") }}</span>
           <input type="text" inputmode="decimal" name="amount" required placeholder="{{ _("Montant") }}" autocomplete="off" class="input-base" />
         </label>
-        <label class="form-group">
+        <label class="form-group" x-show="kind === 'committed'">
           <span class="form-label">{{ _("Date d'émission") }}</span>
-          <input type="date" name="issued_date" required value="{{ today }}" class="input-base" />
+          <input type="date" name="issued_date" required :disabled="kind !== 'committed'" value="{{ today }}" class="input-base" />
         </label>
         <label class="form-group">
           <span class="form-label">{{ _("Destinataire / motif (optionnel)") }}</span>
           <input type="text" name="recipient" placeholder="{{ _("Destinataire / motif (optionnel)") }}" autocomplete="off" class="input-base" />
         </label>
+        {% include "checks/_when.html" %}
       </div>
 
-      <div data-tour="checks-method" class="form-group">
+      <div data-tour="checks-method" class="form-group" x-show="kind === 'committed'">
         <span class="form-label" id="check-method-label">{{ _("Moyen de paiement (si pas de chèque)") }}</span>
         <input type="hidden" name="payment_method" :value="method" />
         <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="check-method-label">
@@ -74,7 +76,7 @@
         <span class="input-hint">{{ _("Renseigne au moins l'un des deux champs ci-dessus : numéro de chèque, ou moyen de paiement (Wero, PayPal...).") }}</span>
       </div>
 
-      <div class="form-group">
+      <div class="form-group" x-show="kind === 'committed'">
         <span class="form-label" id="check-account-label">{{ _("Compte débité...") }}</span>
         <input type="hidden" name="account_id" :value="account" />
         <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="check-account-label">
@@ -106,7 +108,7 @@
 
       <button
         type="submit"
-        :disabled="!(account && (child || parent) && (number.trim() || method))"
+        :disabled="!((child || parent) && (kind === 'forecast' || (account && (number.trim() || method))))"
         class="btn btn-primary w-full lg:w-auto lg:self-start lg:px-8 disabled:opacity-60"
       >
         {{ _("Enregistrer le paiement") }}

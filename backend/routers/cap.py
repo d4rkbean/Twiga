@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 
-from backend import answers, crud, month_view
+from backend import answers, crud, month_view, upcoming
 from backend.budget_month import BudgetPeriod, period_containing, period_of_month
 from backend.database import get_db
 from backend.dates import format_date_short, month_label, month_names, shift_month
@@ -661,6 +661,9 @@ def cap_mid(request: Request, db: Session = Depends(get_db)):
     # _fixer_context), donc sa réserve ne peut venir que du cap.
     sommes_budgets = crud.get_pillar_budget_sums(db, current_month_start)
     detail = crud.get_month_detail_by_pillar(db, start, today)
+    # Paid but not debited, and planned: what the month still has to expect.
+    coming = upcoming.build_month(db, today)
+    savings_so_far -= coming.committed
 
     # What the sorting would add: the expenses still waiting in La Savane that it
     # would put in each budgeted category (same rules as the Panorama envelopes).
@@ -671,8 +674,13 @@ def cap_mid(request: Request, db: Session = Depends(get_db)):
         for line in group["categories"]:
             pending = pending_by_category.get(line["category"].id, Decimal("0.00"))
             line["pending"] = pending
+            committed = sum(
+                (p.categories[line["category"].id].committed for p in coming.pillars.values() if line["category"].id in p.categories),
+                Decimal("0.00"),
+            )
+            line["committed"] = committed
             line["projected"] = (
-                (line["spent"] + pending) / line["budget"] * 100 if line["budget"] else Decimal("0.00")
+                (line["spent"] + pending + committed) / line["budget"] * 100 if line["budget"] else Decimal("0.00")
             )
 
     pillars = []
@@ -686,8 +694,10 @@ def cap_mid(request: Request, db: Session = Depends(get_db)):
         actual = pillar_actuals[key]
         group = None if key == "imprevu" else detail.get(key)
         pending = sum((line["pending"] for line in group["categories"]), Decimal("0.00")) if group else Decimal("0.00")
-        ratio = ((actual + pending) / planned * 100) if planned else Decimal("0.00")
+        expected = coming.pillars[key]
+        ratio = ((actual + pending + expected.committed) / planned * 100) if planned else Decimal("0.00")
         spent_ratio = (actual / planned * 100) if planned else Decimal("0.00")
+        committed_width, forecast_width = upcoming.widths(planned, actual + pending, expected.committed, expected.forecast)
         pillars.append(
             {
                 "name": name,
@@ -696,7 +706,12 @@ def cap_mid(request: Request, db: Session = Depends(get_db)):
                 "planned": planned,
                 "ratio": round(ratio),
                 "bar_width": min(round(spent_ratio), 100),
-                "pending_width": max(0, min(round(ratio), 100) - min(round(spent_ratio), 100)),
+                "pending_width": max(0, min(round((actual + pending) / planned * 100) if planned else 0, 100) - min(round(spent_ratio), 100)),
+                "committed": expected.committed,
+                "forecast": expected.forecast,
+                "committed_width": committed_width,
+                "forecast_width": forecast_width,
+                "upcoming_items": expected.items,
                 "code": key,
                 # L'Imprévu n'a pas de détail par catégorie : c'est une
                 # réserve, pas une enveloppe répartie.
@@ -743,6 +758,11 @@ def cap_mid(request: Request, db: Session = Depends(get_db)):
                 "ratio": savings_ratio,
                 "bar_width": max(0, min(savings_ratio, 100)),
                 "pending_width": 0,
+                "committed": Decimal("0.00"),
+                "forecast": Decimal("0.00"),
+                "committed_width": 0,
+                "forecast_width": 0,
+                "upcoming_items": [],
                 "code": "savings",
                 "detail": None,
             }
@@ -768,6 +788,7 @@ def cap_mid(request: Request, db: Session = Depends(get_db)):
         "income_reference": income_reference,
         "income_actual": income_actual,
         "income_is_planned": entry is not None,
+        "coming": coming,
         "status": status,
         "status_message": status_message,
         "day_of_month": day_of_month,

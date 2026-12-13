@@ -1,0 +1,9 @@
+{#- Engagée (payée, pas débitée) ou prévision (pas payée). `kind` vient du x-data du formulaire. -#}
+<div class="form-group">
+  <span class="form-label" id="check-kind-label">{{ _("Type de dépense") }}</span>
+  <input type="hidden" name="kind" :value="kind" />
+  <div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="check-kind-label">
+    <button type="button" role="radio" @click="kind = 'committed'" :aria-checked="kind === 'committed'" class="chip">{{ _("Engagée : payée, pas encore débitée") }}</button>
+    <button type="button" role="radio" @click="kind = 'forecast'" :aria-checked="kind === 'forecast'" class="chip">{{ _("Prévision : pas encore payée") }}</button>
+  </div>
+</div>

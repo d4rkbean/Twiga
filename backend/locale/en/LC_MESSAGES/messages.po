@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Twiga\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-01 12:28+0000\n"
+"POT-Creation-Date: 2026-12-13 22:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -65,6 +65,10 @@ msgstr "%(amount)s less since %(since)s"
 #, python-format
 msgid "%(amount)s de plus depuis %(since)s"
 msgstr "%(amount)s more since %(since)s"
+
+#, python-format
+msgid "%(amount)s engagés"
+msgstr "%(amount)s committed"
 
 #, python-format
 msgid "%(amount)s restent à trier : la répartition sera plus fine une fois La Savane vidée."
@@ -509,6 +513,12 @@ msgid "%(n)s doublon écarté"
 msgid_plural "%(n)s doublons écartés"
 msgstr[0] "%(n)s duplicate set aside"
 msgstr[1] "%(n)s duplicates set aside"
+
+#, python-format
+msgid "%(n)s dépense prévue plus tôt n'est pas débitée."
+msgid_plural "%(n)s dépenses prévues plus tôt ne sont pas débitées."
+msgstr[0] "%(n)s expense expected earlier has not been debited."
+msgstr[1] "%(n)s expenses expected earlier have not been debited."
 
 #, python-format
 msgid "%(n)s détecté · %(total)s par mois"
@@ -1379,6 +1389,18 @@ msgstr ": this report measures what is bought, not what is paid."
 msgid "< 70 %%"
 msgstr "< 70 %%"
 
+#, python-format
+msgid "<span class=\"amount-blur\">%(amount)s</span> engagés"
+msgstr "<span class=\"amount-blur\">%(amount)s</span> committed"
+
+#, python-format
+msgid "<span class=\"amount-blur\">%(amount)s</span> engagés déjà déduits"
+msgstr "<span class=\"amount-blur\">%(amount)s</span> committed, already deducted"
+
+#, python-format
+msgid "<span class=\"amount-blur\">%(amount)s</span> prévus"
+msgstr "<span class=\"amount-blur\">%(amount)s</span> planned"
+
 msgid "= Disponible à répartir :"
 msgstr "= Available to allocate:"
 
@@ -1387,6 +1409,12 @@ msgstr "YY"
 
 msgid "AAAA"
 msgstr "YYYY"
+
+msgid "Abandonner"
+msgstr "Drop"
+
+msgid "Abandonner cette prévision ?"
+msgstr "Drop this planned expense?"
 
 msgid "Abonnements"
 msgstr "Subscriptions"
@@ -2117,6 +2145,9 @@ msgstr "Based on the shopping trips whose receipt was imported. Amounts before d
 msgid "Besoin d'aide ?"
 msgstr "Need help?"
 
+msgid "Besoin d'économiser d'abord ?"
+msgstr "Need to save up first?"
+
 msgid "Bien-être"
 msgstr "Wellness"
 
@@ -2237,6 +2268,13 @@ msgid "C'est ce qui reste dans l'enveloppe du mois"
 msgid_plural "C'est ce qui reste dans les %(n)s enveloppes du mois"
 msgstr[0] "This is what is left in the month's envelope"
 msgstr[1] "This is what is left in the month's envelopes"
+
+#, python-format
+msgid "C'est débité le %(date)s"
+msgstr "Debited on %(date)s"
+
+msgid "C'est engagé"
+msgstr "It's committed"
 
 msgid "C'est notre premier Cap : pas de bilan à faire"
 msgstr "This is our first Cap: no review to do"
@@ -3081,6 +3119,9 @@ msgstr "Target date"
 msgid "Date d'émission"
 msgstr "Issue date"
 
+msgid "Date d'émission manquante"
+msgstr "Issue date missing"
+
 msgid "Date de début"
 msgstr "Start date"
 
@@ -3251,6 +3292,13 @@ msgstr "As soon as the debit is imported, Twiga finds it and files it under the 
 
 msgid "Débit différé"
 msgstr "Deferred debit"
+
+msgid "Débit prévu (si plus tard)"
+msgstr "Expected debit (if later)"
+
+#, python-format
+msgid "Débit prévu le %(date)s"
+msgstr "Debit expected on %(date)s"
 
 msgid "Début du mois budgétaire"
 msgstr "Start of the budget month"
@@ -3529,6 +3577,10 @@ msgstr "Below"
 msgid "En rangeant tes opérations, tu fais naître des idées de règles. Créer en garde une, Ignorer l'écarte."
 msgstr "As you file your operations, ideas for rules appear. Create keeps one, Ignore dismisses it."
 
+#, python-format
+msgid "En retard, prévu en %(month)s"
+msgstr "Late, expected in %(month)s"
+
 msgid "En une phrase, Twiga te dit ce qui attend dans la Savane et qui peut s'en charger."
 msgstr "In one sentence, Twiga tells you what is waiting in the inbox and who can deal with it."
 
@@ -3561,6 +3613,9 @@ msgstr "Children under 6 concerned"
 msgid "Enfants à charge"
 msgstr "Dependent children"
 
+msgid "Engagée : payée, pas encore débitée"
+msgstr "Committed: paid, not debited yet"
+
 msgid "Enregistrer"
 msgstr "Save"
 
@@ -3581,6 +3636,9 @@ msgstr "Save my display"
 
 msgid "Enregistrer un paiement émis"
 msgstr "Record an issued payment"
+
+msgid "Enregistrer une dépense à venir"
+msgstr "Record an upcoming expense"
 
 msgid "Enregistré. Tu peux compléter cette année chaque mois."
 msgstr "Saved. You can complete this year month by month."
@@ -3941,6 +3999,9 @@ msgstr "Drag a QIF, CSV or OFX file into the zone, or click to pick one. It is r
 
 msgid "Gérer"
 msgstr "Manage"
+
+msgid "Gérer les dépenses à venir"
+msgstr "Manage upcoming expenses"
 
 msgid "Hebdomadaire"
 msgstr "Weekly"
@@ -5412,6 +5473,9 @@ msgstr "Current month"
 msgid "Mois en cours, mois dernier, 90 jours ou dates à toi : tout le Panorama suit. Tu peux aussi ne garder qu'un compte."
 msgstr "Current month, last month, 90 days or your own dates: the whole Panorama follows. You can also keep a single account."
 
+msgid "Mois passé : reporter ou abandonner"
+msgstr "Month over: postpone or drop"
+
 msgid "Mois précédent"
 msgstr "Previous month"
 
@@ -5719,6 +5783,9 @@ msgstr "Keep %(amount)s as a reserve?"
 
 msgid "Opération ajoutée"
 msgstr "Transaction added"
+
+msgid "Opération introuvable"
+msgstr "Transaction not found"
 
 #, python-format
 msgid "Opération « %(label)s » enregistrée."
@@ -6158,6 +6225,9 @@ msgstr "To give the same category or payment method to several lines at once."
 msgid "Pour le foyer"
 msgstr "For the household"
 
+msgid "Pour quel mois ?"
+msgstr "For which month?"
+
 #, python-format
 msgid "Pour ramener le solde à zéro, il faut verser environ %(amount)s."
 msgstr "To bring the balance down to zero, you need to pay in about %(amount)s."
@@ -6283,8 +6353,21 @@ msgid_plural "Présent dans %(n)s opérations de ton historique."
 msgstr[0] "Found in %(n)s operation of your history."
 msgstr[1] "Found in %(n)s operations of your history."
 
+msgid "Prévision"
+msgstr "Planned"
+
+msgid "Prévision : pas encore payée"
+msgstr "Planned: not paid yet"
+
+msgid "Prévisions"
+msgstr "Planned expenses"
+
 msgid "Prévu"
 msgstr "Planned"
+
+#, python-format
+msgid "Prévu en %(month)s, pas débité"
+msgstr "Expected in %(month)s, not debited"
 
 msgid "Prévu, réel et écart, par pilier et par catégorie"
 msgstr "Planned, actual and gap, by pillar and by category"
@@ -6473,6 +6556,9 @@ msgstr "Full report — Twiga"
 msgid "Rapports"
 msgstr "Reports"
 
+msgid "Rapprocher ce paiement avec cette opération ?"
+msgstr "Match this payment with this transaction?"
+
 msgid "Rapproché"
 msgstr "Matched"
 
@@ -6614,6 +6700,9 @@ msgstr "Start from last month"
 
 msgid "Replier les sources"
 msgstr "Fold the sources"
+
+msgid "Reporter d'un mois"
+msgstr "Postpone one month"
 
 msgid "Reprend le plan du mois précédent : tu n'ajustes que ce qui change."
 msgstr "Copies the previous month's plan: you only adjust what changes."
@@ -8050,6 +8139,9 @@ msgstr "Type"
 msgid "Type d'opération"
 msgstr "Operation type"
 
+msgid "Type de dépense"
+msgstr "Type of expense"
+
 msgid "Type de période"
 msgstr "Period type"
 
@@ -8306,6 +8398,9 @@ msgstr "Paid in from %(source)s"
 msgid "Viandes et poissons"
 msgstr "Meat and fish"
 
+msgid "Vide : la dépense compte dès maintenant."
+msgstr "Empty: the expense counts from now."
+
 msgid "Virement"
 msgstr "Transfer"
 
@@ -8349,6 +8444,9 @@ msgstr "Here is what you will see, %(name)s. The preview follows each choice, no
 #, python-format
 msgid "Voilà ce que ça change dans les piliers de %(month)s."
 msgstr "Here is what it changes in the pillars of %(month)s."
+
+msgid "Voir"
+msgstr "View"
 
 #, python-format
 msgid "Voir %(shown)s catégorie"
@@ -8842,6 +8940,10 @@ msgstr "a month"
 msgid "par page"
 msgstr "per page"
 
+#, python-format
+msgid "plus <span class=\"amount-blur\">%(amount)s</span> engagés"
+msgstr "plus <span class=\"amount-blur\">%(amount)s</span> committed"
+
 msgid "points-virgules"
 msgstr "semicolons"
 
@@ -9133,6 +9235,10 @@ msgstr "Editor"
 
 msgid "Électricité"
 msgstr "Electricity"
+
+#, python-format
+msgid "Émis le %(date)s"
+msgstr "Issued on %(date)s"
 
 #, python-format
 msgid "Émis le %(date)s · %(account)s · %(category)s"

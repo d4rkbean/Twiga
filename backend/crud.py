@@ -508,10 +508,12 @@ def create_pending_check(
     amount: Decimal,
     issued_date: date,
     category: Category,
-    account: Account,
+    account: Account | None = None,
     check_number: str | None = None,
     payment_method: str | None = None,
     recipient: str | None = None,
+    planned_date: date | None = None,
+    is_forecast: bool = False,
 ) -> PendingCheck:
     pending_check = PendingCheck(
         check_number=check_number.strip() if check_number and check_number.strip() else None,
@@ -522,8 +524,10 @@ def create_pending_check(
         amount=-abs(amount),
         issued_date=issued_date,
         category_id=category.id,
-        account_id=account.id,
+        account_id=account.id if account else None,
         recipient=recipient.strip() if recipient else None,
+        planned_date=planned_date,
+        is_forecast=is_forecast,
     )
     db.add(pending_check)
     db.commit()
@@ -535,10 +539,52 @@ def get_outstanding_pending_checks(db: Session) -> list[PendingCheck]:
     stmt = (
         select(PendingCheck)
         .options(selectinload(PendingCheck.category), selectinload(PendingCheck.account))
-        .where(PendingCheck.matched_transaction_id.is_(None))
+        .where(PendingCheck.matched_transaction_id.is_(None), PendingCheck.is_forecast.is_(False))
         .order_by(PendingCheck.issued_date)
     )
     return list(db.execute(stmt).scalars().all())
+
+
+def get_forecasts(db: Session) -> list[PendingCheck]:
+    """Expenses planned but not paid yet, the nearest first."""
+    stmt = (
+        select(PendingCheck)
+        .options(selectinload(PendingCheck.category), selectinload(PendingCheck.account))
+        .where(PendingCheck.matched_transaction_id.is_(None), PendingCheck.is_forecast.is_(True))
+        .order_by(PendingCheck.planned_date, PendingCheck.id)
+    )
+    return list(db.execute(stmt).scalars().all())
+
+
+def find_debit_candidates(db: Session, pending_check: PendingCheck, limit: int = 3) -> list[Transaction]:
+    """Operations that could be the debit of a payment the import did not match
+    (no usable label, or debited outside the window): same account, same amount,
+    after the payment was issued, and not already taken by another payment."""
+    taken = select(PendingCheck.matched_transaction_id).where(PendingCheck.matched_transaction_id.is_not(None))
+    stmt = (
+        select(Transaction)
+        .where(
+            Transaction.account_id == pending_check.account_id,
+            Transaction.amount == pending_check.amount,
+            Transaction.date >= pending_check.issued_date,
+            Transaction.is_transfer.is_(False),
+            Transaction.id.not_in(taken),
+        )
+        .order_by(Transaction.date.desc())
+        .limit(limit)
+    )
+    return list(db.execute(stmt).scalars().all())
+
+
+def link_pending_check(db: Session, pending_check: PendingCheck, transaction: Transaction) -> None:
+    """The user says this operation is the debit. A category already validated
+    on the operation is left alone."""
+    if not transaction.validated:
+        transaction.category_id = pending_check.category_id
+        transaction.validated = True
+    pending_check.matched_transaction_id = transaction.id
+    pending_check.matched_at = datetime.utcnow()
+    db.commit()
 
 
 def get_matched_pending_checks(db: Session, limit: int = 10) -> list[PendingCheck]:
@@ -595,8 +641,10 @@ def match_pending_checks(db: Session, candidates: list[Transaction]) -> list[dic
             if transaction.date < pending_check.issued_date:
                 continue
             if not pending_check.check_number:
-                days_since_issued = (transaction.date - pending_check.issued_date).days
-                if days_since_issued > _PENDING_PAYMENT_MATCH_WINDOW_DAYS:
+                # La fenêtre entoure le débit PRÉVU : un paiement annoncé pour
+                # dans deux mois reste reconnaissable quand il arrive.
+                expected = pending_check.planned_date or pending_check.issued_date
+                if abs((transaction.date - expected).days) > _PENDING_PAYMENT_MATCH_WINDOW_DAYS:
                     continue
             if anchor not in transaction.raw_label.lower():
                 continue

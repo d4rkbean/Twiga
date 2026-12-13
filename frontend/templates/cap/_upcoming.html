@@ -1,0 +1,42 @@
+{#- Ce que « Mon mois » dit des dépenses pas encore débitées, commun aux deux interfaces. -#}
+
+{% macro segments(committed, forecast) %}
+{% if committed %}<div class="h-full gauge-committed" style="width: {{ committed }}%;"></div>{% endif %}
+{% if forecast %}<div class="h-full gauge-forecast" style="width: {{ forecast }}%;"></div>{% endif %}
+{% endmacro %}
+
+{% macro late_alert(late) %}
+{% if late %}
+<p class="alert alert-warning" role="status">
+  {{ icon('alert-triangle', size=20) }}
+  <span>{% trans n=late | length %}{{ n }} dépense prévue plus tôt n'est pas débitée.{% pluralize %}{{ n }} dépenses prévues plus tôt ne sont pas débitées.{% endtrans %}
+    <a href="/checks" class="font-semibold underline">{{ _("Voir") }}</a></span>
+</p>
+{% endif %}
+{% endmacro %}
+
+{% macro item_list(items, committed, forecast) %}
+{% if items %}
+<div class="flex flex-col gap-1 text-sm">
+  <p class="text-xs text-secondary flex flex-wrap gap-x-3 gap-y-1">
+    {% if committed %}<span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="w-3.5 h-2 rounded-full gauge-committed"></span>{% trans amount=committed | eur %}<span class="amount-blur">{{ amount }}</span> engagés{% endtrans %}</span>{% endif %}
+    {% if forecast %}<span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="w-3.5 h-2 rounded-full gauge-forecast"></span>{% trans amount=forecast | eur %}<span class="amount-blur">{{ amount }}</span> prévus{% endtrans %}</span>{% endif %}
+  </p>
+  {% for item in items %}
+  <div class="flex items-start justify-between gap-3 py-1">
+    <span class="flex flex-col min-w-0">
+      <span class="text-primary truncate">{{ item.check.recipient or (item.check.category.name | category_display) }}</span>
+      <span class="text-xs text-secondary">
+        {%- if item.forecast %}{{ _("Prévision") }}
+        {%- elif item.late %}{% trans month=item.month_label %}En retard, prévu en {{ month }}{% endtrans %}
+        {%- elif item.check.planned_date %}{% trans date=item.check.planned_date | fr_date %}Débit prévu le {{ date }}{% endtrans %}
+        {%- else %}{% trans date=item.check.issued_date | fr_date %}Émis le {{ date }}{% endtrans %}{% endif -%}
+      </span>
+    </span>
+    <span class="amount-blur tabular-nums font-medium text-primary whitespace-nowrap">{{ "~ " if item.forecast }}{{ item.amount | eur }}</span>
+  </div>
+  {% endfor %}
+  <a href="/checks" class="min-h-[50px] inline-flex items-center self-start text-sm font-medium text-accent-ink underline">{{ _("Gérer les dépenses à venir") }}</a>
+</div>
+{% endif %}
+{% endmacro %}
