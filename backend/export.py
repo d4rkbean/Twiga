@@ -232,6 +232,8 @@ def _serialize_pending_check(check: PendingCheck) -> dict:
         "payment_method": check.payment_method,
         "amount": str(check.amount),
         "issued_date": check.issued_date.isoformat(),
+        "planned_date": check.planned_date.isoformat() if check.planned_date else None,
+        "is_forecast": check.is_forecast,
         "recipient": check.recipient,
         "category_id": check.category_id,
         "account_id": check.account_id,

@@ -1,0 +1,11 @@
+{#- Quand l'argent sortira : une date pour un paiement émis, un mois pour une prévision. -#}
+<label class="form-group" x-show="kind === 'committed'">
+  <span class="form-label">{{ _("Débit prévu (si plus tard)") }}</span>
+  <input type="date" name="planned_date" class="input-base" :disabled="kind !== 'committed'" />
+  <span class="input-hint">{{ _("Vide : la dépense compte dès maintenant.") }}</span>
+</label>
+<label class="form-group" x-show="kind === 'forecast'" style="display: none;">
+  <span class="form-label">{{ _("Pour quel mois ?") }}</span>
+  <input type="month" name="planned_month" value="{{ next_month }}" class="input-base" :disabled="kind !== 'forecast'" />
+  <span class="input-hint">{{ _("Besoin d'économiser d'abord ?") }} <a href="/projects" class="font-medium text-accent-ink underline">{{ _("Créer un projet") }}</a></span>
+</label>

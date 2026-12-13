@@ -648,6 +648,17 @@
   }
 
   /* ---------- BADGES ---------- */
+  /* Dépenses à venir dans les jauges : hachuré = engagé (payé, pas débité),
+     pointillé = prévision. Le motif porte le sens, pas la couleur seule. */
+  .gauge-committed {
+    background: repeating-linear-gradient(135deg, var(--color-accent-ink) 0 3px, var(--color-accent-soft) 3px 6px);
+  }
+
+  .gauge-forecast {
+    border: 1.5px dashed var(--color-accent-ink);
+    border-radius: 9999px;
+  }
+
   .badge {
     display: inline-flex;
     align-items: center;

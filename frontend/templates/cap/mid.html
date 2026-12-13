@@ -14,6 +14,8 @@
   tour_step('[data-tour="month-links"]', _("Ajuster en cours de route"), _("Retouche le plan du mois, revois le cap ou règle le pilier de chaque catégorie."), "adjustments", position="top"),
 ]) }}{% endblock %}
 
+{% from "cap/_upcoming.html" import late_alert, item_list, segments %}
+
 {% block content %}
 <main class="flex flex-col gap-5 px-4 pt-2 pb-8 lg:px-8 lg:py-6">
   {# Cette page est une DESTINATION de la navigation (« Mon mois », voir
@@ -28,6 +30,8 @@
       {{ icon('compass', size=18) }} {{ _("Préparer Le Cap") if entry else _("Fixer le cap") }}
     </a>
   </header>
+
+  {{ late_alert(coming.late) }}
 
   {% if entry %}
   {# Le verdict d'abord, en une phrase : la couleur ne vient qu'avec les mots. #}
@@ -61,7 +65,8 @@
     </div>
     <div class="bg-container p-4 lg:p-5 flex flex-col gap-1">
       <p class="text-xs font-medium text-secondary">{{ _("Reste dans les enveloppes") }}</p>
-      <p class="amount-blur text-xl font-bold tabular-nums text-primary">{{ signed(planned_total - spent_total) }}</p>
+      <p class="amount-blur text-xl font-bold tabular-nums text-primary">{{ signed(planned_total - spent_total - coming.committed) }}</p>
+      {% if coming.committed %}<p class="text-xs text-secondary">{% trans amount=coming.committed | eur %}<span class="amount-blur">{{ amount }}</span> engagés déjà déduits{% endtrans %}</p>{% endif %}
       <p class="text-xs text-secondary">{% trans days_left=days_left, v="s" if days_left > 1 else "" %}pour {{ days_left }} jour{{ v }}{% endtrans %}</p>
     </div>
   </div>
@@ -105,7 +110,7 @@
           <span class="flex-1 min-w-0 flex flex-col">
             <span class="font-semibold text-primary">{{ pillar.name }}</span>
             <span class="amount-blur text-xs text-secondary tabular-nums">
-              {% if pillar.code == "savings" %}{{ signed(pillar.actual, plus=true) }}{% else %}{{ (pillar.actual + pillar.pending) | eur }}{% endif %}{% if pillar.planned %} / {{ pillar.planned | eur }}{% endif %} — {{ pillar.ratio }} %{% if pillar.planned %} <span class="font-semibold {{ tone }}">{{ word }}</span>{% endif %}
+              {% if pillar.code == "savings" %}{{ signed(pillar.actual, plus=true) }}{% else %}{{ (pillar.actual + pillar.pending + pillar.committed) | eur }}{% endif %}{% if pillar.planned %} / {{ pillar.planned | eur }}{% endif %} — {{ pillar.ratio }} %{% if pillar.planned %} <span class="font-semibold {{ tone }}">{{ word }}</span>{% endif %}
             </span>
           </span>
         {% endset %}
@@ -124,8 +129,11 @@
         <div class="progress-base h-3 relative overflow-visible flex" role="img" aria-label="{{ pillar.name }} : {{ pillar.ratio }} %">
           <div class="h-full rounded-full" style="width: {{ pillar.bar_width }}%; background: {{ color }};"></div>
           {% if pillar.pending_width %}<div class="h-full bg-border-strong" style="width: {{ pillar.pending_width }}%;"></div>{% endif %}
+          {{ segments(pillar.committed_width, pillar.forecast_width) }}
           <span aria-hidden="true" class="absolute -top-0.5 -bottom-0.5 w-0.5 bg-primary" style="left: {{ rhythm }}%;"></span>
         </div>
+
+        {{ item_list(pillar.upcoming_items, pillar.committed, pillar.forecast) }}
 
         {% if has_detail %}
         <div x-show="open" style="display: none;" class="flex flex-col">
@@ -137,6 +145,7 @@
             <span class="flex flex-col items-start flex-shrink-0 tabular-nums lg:items-end {{ 'text-danger' if projected > 100 else ('text-warning' if projected >= 75 else 'text-primary') }}">
               <span><span class="amount-blur">{{ ligne.spent | eur }} / {{ ligne.budget | eur }}</span> — {{ projected }} %{% if line_word %} · <span class="font-semibold">{{ line_word }}</span>{% endif %}</span>
               {% if ligne.pending %}<span class="text-xs text-secondary">{% trans amount=ligne.pending | eur %}dont <span class="amount-blur">{{ amount }}</span> à trier{% endtrans %}</span>{% endif %}
+              {% if ligne.committed %}<span class="text-xs text-secondary">{% trans amount=ligne.committed | eur %}plus <span class="amount-blur">{{ amount }}</span> engagés{% endtrans %}</span>{% endif %}
             </span>
           </div>
           {% endfor %}
@@ -160,6 +169,12 @@
     <p class="text-section-title">{% trans current_month_label=current_month_label %}Aucun cap fixé pour {{ current_month_label }}.{% endtrans %}</p>
     <a href="/cap" class="btn btn-secondary">{{ _("Fixer le cap") }} {{ icon('arrow-right', size=16) }}</a>
   </div>
+  {% if coming.committed or coming.forecast %}
+  {# Sans cap, pas de jauges : les dépenses à venir restent visibles. #}
+  <div class="bg-container rounded-xl border border-border shadow-sm p-4">
+    {{ item_list(coming.items, coming.committed, coming.forecast) }}
+  </div>
+  {% endif %}
   {% endif %}
 
   <div data-tour="month-links" class="flex flex-wrap gap-2">

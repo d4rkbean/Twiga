@@ -3,6 +3,7 @@
     matching works. The whole block is replaced by every action (#checks-content),
     so the sentence follows. The action that opens the form lives in the sentence. -#}
 {% from "other_way/_ui.html" import answer_head %}
+{% import "checks/_actions.html" as actions %}
 {% set write = can_edit("/checks/create") %}
 {% macro badge(pending_check) %}
 <span class="w-10 h-10 shrink-0 rounded-full bg-sunken text-secondary flex items-center justify-center">
@@ -34,6 +35,15 @@
             <span class="text-xs text-secondary">{% trans date=pending_check.issued_date | fr_date, account=pending_check.account.name, category=pending_check.category.name | category_display %}Émis le {{ date }} · {{ account }} · {{ category }}{% endtrans %}</span>
             {% if pending_check.recipient %}<span class="text-xs text-secondary">{{ pending_check.recipient }}</span>{% endif %}
             <span class="badge {{ 'badge-warning' if age >= 7 else 'badge-neutral' }} self-start mt-1">{% trans n=age %}Depuis {{ n }} jour{% pluralize %}Depuis {{ n }} jours{% endtrans %}</span>
+            {% set item = upcoming_items[pending_check.id] %}
+            {% if pending_check.planned_date %}<span class="text-xs text-secondary">{% trans date=pending_check.planned_date | fr_date %}Débit prévu le {{ date }}{% endtrans %}</span>{% endif %}
+            {% if item.late %}<span class="badge badge-warning self-start mt-1">{% trans month=item.month_label %}Prévu en {{ month }}, pas débité{% endtrans %}</span>{% endif %}
+            {% if write %}
+            <div class="flex flex-wrap gap-2 pt-2">
+              {{ actions.postpone(pending_check) }}
+              {{ actions.debit(pending_check, debit_candidates[pending_check.id]) }}
+            </div>
+            {% endif %}
           </div>
           {% if write %}
           <button type="button" hx-post="/checks/{{ pending_check.id }}/delete" hx-target="#checks-content" hx-swap="outerHTML"
@@ -45,6 +55,8 @@
         <p class="card text-sm text-secondary">{{ _("Aucun paiement en attente. Enregistres-en un ci-dessus dès que tu en émets un (chèque, Wero, PayPal...).") }}</p>
         {% endfor %}
       </section>
+
+      {% include "checks/_forecasts.html" %}
 
       {% if matched_checks %}
       <section data-tour="checks-matched" class="flex flex-col gap-3" aria-labelledby="matched-title">

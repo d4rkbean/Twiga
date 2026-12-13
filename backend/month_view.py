@@ -24,7 +24,7 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from backend import crud
+from backend import crud, upcoming
 from backend.answers import ALMOST_AT, EXCEEDED_AT, WATCH_AT, Verdict, verdict
 from backend.budget_month import BudgetPeriod, period_containing
 from backend.models import Category, Transaction
@@ -43,10 +43,20 @@ class Line:
     spent: Decimal
     pending: Decimal
     pending_ops: list[Transaction] = field(default_factory=list)
+    committed: Decimal = ZERO
+    forecast: Decimal = ZERO
 
     @property
     def total(self) -> Decimal:
-        return self.spent + self.pending
+        return self.spent + self.pending + self.committed
+
+    @property
+    def committed_width(self) -> float:
+        return upcoming.widths(self.budget, self.spent + self.pending, self.committed, self.forecast)[0]
+
+    @property
+    def forecast_width(self) -> float:
+        return upcoming.widths(self.budget, self.spent + self.pending, self.committed, self.forecast)[1]
 
     @property
     def percent(self) -> Decimal:
@@ -82,10 +92,21 @@ class Pillar:
     loose: list[Transaction] = field(default_factory=list)
     # The expenses tagged unexpected (the Imprévus pillar is made of events).
     events: list[Transaction] = field(default_factory=list)
+    committed: Decimal = ZERO
+    forecast: Decimal = ZERO
+    expected: list = field(default_factory=list)  # upcoming.Item
 
     @property
     def total(self) -> Decimal:
-        return self.spent + self.pending
+        return self.spent + self.pending + self.committed
+
+    @property
+    def committed_width(self) -> float:
+        return upcoming.widths(self.planned, self.spent + self.pending, self.committed, self.forecast)[0]
+
+    @property
+    def forecast_width(self) -> float:
+        return upcoming.widths(self.planned, self.spent + self.pending, self.committed, self.forecast)[1]
 
     @property
     def percent(self) -> Decimal:
@@ -129,6 +150,7 @@ class MonthView:
     savings_so_far: Decimal
     left: Decimal
     fixed: dict
+    coming: upcoming.Upcoming
 
 
 def _rank(pillar: Pillar) -> tuple:
@@ -207,6 +229,12 @@ def build_month_view(db: Session, today: date | None = None) -> MonthView:
             pillars[code].loose.append(transaction)
             pillars[code].pending += -transaction.amount
 
+    coming = upcoming.build_month(db, today)
+    for code, expected in coming.pillars.items():
+        pillars[code].committed = expected.committed
+        pillars[code].forecast = expected.forecast
+        pillars[code].expected = expected.items
+
     for item in envelopes:
         owner = item["category"]
         code = crud.resolve_budget_pillar(owner, children.get(owner.id, []))
@@ -217,6 +245,7 @@ def build_month_view(db: Session, today: date | None = None) -> MonthView:
                 item["spent"],
                 pending_by_budget.get(owner.id, ZERO),
                 pending_ops_by_budget.get(owner.id, []),
+                *_line_upcoming(coming, owner.id),
             )
         )
     for pillar in pillars.values():
@@ -245,10 +274,16 @@ def build_month_view(db: Session, today: date | None = None) -> MonthView:
         spent_total=spent_total,
         pending_total=pending_total,
         savings_planned=(entry.planned_income - planned_total) if entry is not None else None,
-        savings_so_far=income_reference - spent_total - pending_total,
-        left=planned_total - spent_total - pending_total,
+        savings_so_far=income_reference - spent_total - pending_total - coming.committed,
+        left=planned_total - spent_total - pending_total - coming.committed,
+        coming=coming,
         fixed=_fixed_charges(db, period, today),
     )
+
+
+def _line_upcoming(coming: upcoming.Upcoming, category_id: int) -> tuple[Decimal, Decimal]:
+    totals = [p.categories[category_id] for p in coming.pillars.values() if category_id in p.categories]
+    return sum((t.committed for t in totals), ZERO), sum((t.forecast for t in totals), ZERO)
 
 
 def _children_by_parent(db: Session) -> dict[int, list[Category]]:

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-01 12:28+0000\n"
+"POT-Creation-Date: 2026-12-13 22:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -75,6 +75,10 @@ msgstr ""
 
 #, python-format
 msgid "%(amount)s de plus depuis %(since)s"
+msgstr ""
+
+#, python-format
+msgid "%(amount)s engagés"
 msgstr ""
 
 #, python-format
@@ -530,6 +534,12 @@ msgstr[1] ""
 #, python-format
 msgid "%(n)s doublon écarté"
 msgid_plural "%(n)s doublons écartés"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(n)s dépense prévue plus tôt n'est pas débitée."
+msgid_plural "%(n)s dépenses prévues plus tôt ne sont pas débitées."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1452,6 +1462,18 @@ msgstr ""
 msgid "< 70 %%"
 msgstr ""
 
+#, python-format
+msgid "<span class=\"amount-blur\">%(amount)s</span> engagés"
+msgstr ""
+
+#, python-format
+msgid "<span class=\"amount-blur\">%(amount)s</span> engagés déjà déduits"
+msgstr ""
+
+#, python-format
+msgid "<span class=\"amount-blur\">%(amount)s</span> prévus"
+msgstr ""
+
 msgid "= Disponible à répartir :"
 msgstr ""
 
@@ -1459,6 +1481,12 @@ msgid "AA"
 msgstr ""
 
 msgid "AAAA"
+msgstr ""
+
+msgid "Abandonner"
+msgstr ""
+
+msgid "Abandonner cette prévision ?"
 msgstr ""
 
 msgid "Abonnements"
@@ -2230,6 +2258,9 @@ msgstr ""
 msgid "Besoin d'aide ?"
 msgstr ""
 
+msgid "Besoin d'économiser d'abord ?"
+msgstr ""
+
 msgid "Bien-être"
 msgstr ""
 
@@ -2356,6 +2387,13 @@ msgid "C'est ce qui reste dans l'enveloppe du mois"
 msgid_plural "C'est ce qui reste dans les %(n)s enveloppes du mois"
 msgstr[0] ""
 msgstr[1] ""
+
+#, python-format
+msgid "C'est débité le %(date)s"
+msgstr ""
+
+msgid "C'est engagé"
+msgstr ""
 
 msgid "C'est notre premier Cap : pas de bilan à faire"
 msgstr ""
@@ -3312,6 +3350,9 @@ msgstr ""
 msgid "Date d'émission"
 msgstr ""
 
+msgid "Date d'émission manquante"
+msgstr ""
+
 msgid "Date de début"
 msgstr ""
 
@@ -3503,6 +3544,13 @@ msgid ""
 msgstr ""
 
 msgid "Débit différé"
+msgstr ""
+
+msgid "Débit prévu (si plus tard)"
+msgstr ""
+
+#, python-format
+msgid "Débit prévu le %(date)s"
 msgstr ""
 
 msgid "Début du mois budgétaire"
@@ -3802,6 +3850,10 @@ msgid ""
 "garde une, Ignorer l'écarte."
 msgstr ""
 
+#, python-format
+msgid "En retard, prévu en %(month)s"
+msgstr ""
+
 msgid ""
 "En une phrase, Twiga te dit ce qui attend dans la Savane et qui peut s'en"
 " charger."
@@ -3838,6 +3890,9 @@ msgstr ""
 msgid "Enfants à charge"
 msgstr ""
 
+msgid "Engagée : payée, pas encore débitée"
+msgstr ""
+
 msgid "Enregistrer"
 msgstr ""
 
@@ -3857,6 +3912,9 @@ msgid "Enregistrer mon affichage"
 msgstr ""
 
 msgid "Enregistrer un paiement émis"
+msgstr ""
+
+msgid "Enregistrer une dépense à venir"
 msgstr ""
 
 msgid "Enregistré. Tu peux compléter cette année chaque mois."
@@ -4251,6 +4309,9 @@ msgid ""
 msgstr ""
 
 msgid "Gérer"
+msgstr ""
+
+msgid "Gérer les dépenses à venir"
 msgstr ""
 
 msgid "Hebdomadaire"
@@ -5907,6 +5968,9 @@ msgid ""
 "suit. Tu peux aussi ne garder qu'un compte."
 msgstr ""
 
+msgid "Mois passé : reporter ou abandonner"
+msgstr ""
+
 msgid "Mois précédent"
 msgstr ""
 
@@ -6227,6 +6291,9 @@ msgid "On garde %(amount)s de réserve ?"
 msgstr ""
 
 msgid "Opération ajoutée"
+msgstr ""
+
+msgid "Opération introuvable"
 msgstr ""
 
 #, python-format
@@ -6700,6 +6767,9 @@ msgstr ""
 msgid "Pour le foyer"
 msgstr ""
 
+msgid "Pour quel mois ?"
+msgstr ""
+
 #, python-format
 msgid "Pour ramener le solde à zéro, il faut verser environ %(amount)s."
 msgstr ""
@@ -6834,7 +6904,20 @@ msgid_plural "Présent dans %(n)s opérations de ton historique."
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Prévision"
+msgstr ""
+
+msgid "Prévision : pas encore payée"
+msgstr ""
+
+msgid "Prévisions"
+msgstr ""
+
 msgid "Prévu"
+msgstr ""
+
+#, python-format
+msgid "Prévu en %(month)s, pas débité"
 msgstr ""
 
 msgid "Prévu, réel et écart, par pilier et par catégorie"
@@ -7038,6 +7121,9 @@ msgstr ""
 msgid "Rapports"
 msgstr ""
 
+msgid "Rapprocher ce paiement avec cette opération ?"
+msgstr ""
+
 msgid "Rapproché"
 msgstr ""
 
@@ -7197,6 +7283,9 @@ msgid "Repartir du mois dernier"
 msgstr ""
 
 msgid "Replier les sources"
+msgstr ""
+
+msgid "Reporter d'un mois"
 msgstr ""
 
 msgid "Reprend le plan du mois précédent : tu n'ajustes que ce qui change."
@@ -8754,6 +8843,9 @@ msgstr ""
 msgid "Type d'opération"
 msgstr ""
 
+msgid "Type de dépense"
+msgstr ""
+
 msgid "Type de période"
 msgstr ""
 
@@ -9071,6 +9163,9 @@ msgstr ""
 msgid "Viandes et poissons"
 msgstr ""
 
+msgid "Vide : la dépense compte dès maintenant."
+msgstr ""
+
 msgid "Virement"
 msgstr ""
 
@@ -9117,6 +9212,9 @@ msgstr ""
 
 #, python-format
 msgid "Voilà ce que ça change dans les piliers de %(month)s."
+msgstr ""
+
+msgid "Voir"
 msgstr ""
 
 #, python-format
@@ -9615,6 +9713,10 @@ msgstr ""
 msgid "par page"
 msgstr ""
 
+#, python-format
+msgid "plus <span class=\"amount-blur\">%(amount)s</span> engagés"
+msgstr ""
+
 msgid "points-virgules"
 msgstr ""
 
@@ -9916,6 +10018,10 @@ msgid "Éditeur"
 msgstr ""
 
 msgid "Électricité"
+msgstr ""
+
+#, python-format
+msgid "Émis le %(date)s"
 msgstr ""
 
 #, python-format

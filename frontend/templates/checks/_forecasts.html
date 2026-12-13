@@ -1,0 +1,44 @@
+{#- Les prévisions : pas encore payées, donc jamais rapprochées. -#}
+{% import "checks/_actions.html" as actions %}
+{% if forecasts %}
+<section class="card p-0 overflow-hidden flex flex-col min-w-0" aria-labelledby="forecasts-title">
+  <h2 id="forecasts-title" class="text-section-title px-4 pt-4 lg:px-6 lg:pt-6 pb-3">{{ _("Prévisions") }}</h2>
+  {% for pending_check in forecasts %}
+  {% set item = upcoming_items[pending_check.id] %}
+  <div class="px-4 lg:px-6 py-3 border-t border-border flex flex-col gap-2">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex flex-col min-w-0">
+        <span class="text-primary font-semibold">{{ pending_check.recipient or (pending_check.category.name | category_display) }}</span>
+        <span class="text-xs text-secondary">{{ item.month_label }} · {{ pending_check.category.name | category_display }}</span>
+        {% if item.late %}<span class="badge badge-warning self-start mt-1">{{ _("Mois passé : reporter ou abandonner") }}</span>{% endif %}
+      </div>
+      <span class="amount-blur font-bold tabular-nums text-primary whitespace-nowrap">~ {{ pending_check.amount | eur }}</span>
+    </div>
+    {% if can_edit("/checks/create") %}
+    <div class="flex flex-wrap gap-2">
+      {{ actions.postpone(pending_check) }}
+      <button type="button" hx-post="/checks/{{ pending_check.id }}/delete" hx-target="#checks-content" hx-swap="outerHTML"
+              hx-confirm="{{ _("Abandonner cette prévision ?") }}" class="chip">{{ _("Abandonner") }}</button>
+    </div>
+    <details>
+      <summary class="min-h-[50px] inline-flex items-center text-sm font-medium text-accent-ink underline cursor-pointer">{{ _("C'est engagé") }}</summary>
+      <form hx-post="/checks/{{ pending_check.id }}/engage" hx-target="#checks-content" hx-swap="outerHTML" class="grid gap-3 sm:grid-cols-2 pt-2" x-data="{ number: '', method: '' }">
+        <label class="form-group"><span class="form-label">{{ _("Montant") }}</span>
+          <input type="text" inputmode="decimal" name="amount" required value="{{ '%.2f' % (-pending_check.amount) }}" class="input-base tabular-nums" /></label>
+        <label class="form-group"><span class="form-label">{{ _("Compte débité...") }}</span>
+          <select name="account_id" required class="input-base">{% for account in accounts %}<option value="{{ account.id }}">{{ account.name }}</option>{% endfor %}</select></label>
+        <label class="form-group"><span class="form-label">{{ _("Numéro de chèque (si chèque)") }}</span>
+          <input type="text" name="check_number" x-model="number" autocomplete="off" class="input-base" /></label>
+        <label class="form-group"><span class="form-label">{{ _("Moyen de paiement (si pas de chèque)") }}</span>
+          <select name="payment_method" x-model="method" class="input-base"><option value="">—</option>{% for code, meta in payment_methods.items() %}<option value="{{ code }}">{{ meta.label }}</option>{% endfor %}</select></label>
+        <label class="form-group sm:col-span-2"><span class="form-label">{{ _("Débit prévu (si plus tard)") }}</span>
+          <input type="date" name="planned_date" class="input-base" /></label>
+        <p class="input-hint sm:col-span-2">{{ _("Renseigne au moins l'un des deux champs ci-dessus : numéro de chèque, ou moyen de paiement (Wero, PayPal...).") }}</p>
+        <button type="submit" :disabled="!(number.trim() || method)" class="btn btn-primary sm:col-span-2 disabled:opacity-60">{{ _("Enregistrer le paiement") }}</button>
+      </form>
+    </details>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}

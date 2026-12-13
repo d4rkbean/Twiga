@@ -7,6 +7,8 @@
     ouvert. Les montants se coupent en deux (rangé / encore à ranger dans La
     Savane) et la part d'un pilier compte les deux : « rangement compris ».
     L'unique aplat ambre est « Préparer Le Cap ». -#}
+{% from "cap/_upcoming.html" import late_alert, item_list, segments %}
+
 {% set shell_subtitle = month_view.period.label ~ " · " ~ _("jour %(day)s sur %(days)s", day=month_view.day, days=month_view.days) %}
 {% block title %}{{ _("Mon mois — Twiga") }}{% endblock %}
 {% block tour_steps %}{{ screen_tour("month", [
@@ -34,7 +36,14 @@
     <a href="/cap" data-tour="month-cap" class="btn btn-primary w-full lg:w-auto lg:flex-none">{{ icon('compass', size=18) }} {{ _("Préparer %(cap)s", cap=next_cap_title) if view.entry else _("Fixer le cap") }}</a>
   </header>
 
+  {{ late_alert(view.coming.late) }}
+
   {% if not view.entry and not view.planned_total %}
+  {% if view.coming.committed or view.coming.forecast %}
+  <section class="bg-container rounded-xl border border-border shadow-sm p-[var(--space-card)]">
+    {{ item_list(view.coming.items, view.coming.committed, view.coming.forecast) }}
+  </section>
+  {% endif %}
   <section class="bg-container rounded-xl border border-border shadow-sm p-[var(--space-card)] flex flex-col items-center gap-3 text-center">
     <span class="text-secondary">{{ icon('compass', size=32) }}</span>
     <p class="text-section-title">{{ _("Aucun cap fixé pour %(month)s.", month=view.period.label) }}</p>
@@ -88,7 +97,7 @@
       {% set v = pillar.verdict %}
       {% set name = pillar_names[pillar.code] %}
       {% set color = {"essentiel": "var(--color-chart-1)", "choix": "var(--color-chart-3)", "imprevu": "var(--color-chart-6)"}[pillar.code] %}
-      {% set expandable = pillar.lines or pillar.loose or pillar.events %}
+      {% set expandable = pillar.lines or pillar.loose or pillar.events or pillar.expected %}
       <article class="bg-container rounded-xl border border-border shadow-sm" x-data="{ open: {{ 'true' if loop.first else 'false' }} }" aria-labelledby="pillar-{{ pillar.code }}">
         <button type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'" class="w-full min-h-[62px] px-[var(--space-card)] py-3 flex items-center gap-3 text-left">
           <span aria-hidden="true" class="w-3 h-3 rounded-full flex-shrink-0" style="background: {{ color }}"></span>
@@ -99,7 +108,7 @@
               <span class="text-xs lg:hidden">{{ verdict_word(v) }}</span>
             </span>
             <span class="flex items-center gap-3 lg:w-[45%]">
-              <span class="w-14 lg:w-auto lg:flex-1">{{ gauge(pillar.spent_width, pillar.pending_width, v.fill, name ~ " : " ~ (pillar.percent | round | int) ~ " %", height="h-2") }}</span>
+              <span class="w-14 lg:w-auto lg:flex-1">{{ gauge(pillar.spent_width, pillar.pending_width, v.fill, name ~ " : " ~ (pillar.percent | round | int) ~ " %", height="h-2", committed=pillar.committed_width, forecast=pillar.forecast_width) }}</span>
               <span class="hidden lg:block text-sm lg:w-32 lg:text-right">{{ verdict_word(v) }}</span>
             </span>
           </span>
@@ -108,8 +117,9 @@
 
         <div x-show="open" style="display: none;" class="px-[var(--space-card)] pb-[var(--space-card)] flex flex-col gap-3">
           <p class="amount-blur text-lg font-extrabold tabular-nums text-primary lg:hidden">{{ pillar.total | eur }} / {{ pillar.planned | eur }} — {{ pillar.percent | round | int }}&nbsp;%</p>
-          {{ gauge(pillar.spent_width, pillar.pending_width, v.fill, name ~ " : " ~ (pillar.percent | round | int) ~ " %", pace=view.rhythm, height="h-3") }}
+          {{ gauge(pillar.spent_width, pillar.pending_width, v.fill, name ~ " : " ~ (pillar.percent | round | int) ~ " %", pace=view.rhythm, height="h-3", committed=pillar.committed_width, forecast=pillar.forecast_width) }}
           <p class="amount-blur text-xs text-secondary tabular-nums">{{ _("%(spent)s rangés", spent=pillar.spent | eur) }} · {{ _("%(pending)s encore à ranger", pending=pillar.pending | eur) }} · {{ _("trait : rythme du mois, %(rhythm)s %%", rhythm=view.rhythm) }}</p>
+          {{ item_list(pillar.expected, pillar.committed, pillar.forecast) }}
 
           {% for line in pillar.lines %}
           {% set lv = line.verdict %}
@@ -119,14 +129,14 @@
                 <span class="text-sm font-semibold text-primary truncate">{{ line.category.name | category_display }}</span>
                 <span class="amount-blur text-xs text-secondary tabular-nums">{{ line.total | eur }} / {{ line.budget | eur }} — {{ line.percent | round | int }}&nbsp;%</span>
               </span>
-              <span class="hidden lg:block w-32">{{ gauge(line.spent_width, line.pending_width, lv.fill, line.category.name ~ " : " ~ (line.percent | round | int) ~ " %", height="h-2") }}</span>
+              <span class="hidden lg:block w-32">{{ gauge(line.spent_width, line.pending_width, lv.fill, line.category.name ~ " : " ~ (line.percent | round | int) ~ " %", height="h-2", committed=line.committed_width, forecast=line.forecast_width) }}</span>
               <span class="text-xs lg:text-sm lg:w-32 text-right">{{ verdict_word(lv) }}</span>
               <span class="text-secondary transition-transform flex-shrink-0" :class="more ? 'rotate-180' : ''">{{ icon('chevron-down', size=16) }}</span>
             </button>
             <div x-show="more" style="display: none;" class="pb-3 grid gap-3 lg:grid-cols-2 lg:items-start">
               <div class="flex flex-col gap-1.5">
-                {{ gauge(line.spent_width, line.pending_width, lv.fill, line.category.name ~ " : " ~ (line.percent | round | int) ~ " %", pace=view.rhythm, height="h-2.5") }}
-                <p class="amount-blur text-xs text-secondary tabular-nums">{{ _("%(spent)s rangé", spent=line.spent | eur) }} · {{ _("%(pending)s encore à ranger", pending=line.pending | eur) }}</p>
+                {{ gauge(line.spent_width, line.pending_width, lv.fill, line.category.name ~ " : " ~ (line.percent | round | int) ~ " %", pace=view.rhythm, height="h-2.5", committed=line.committed_width, forecast=line.forecast_width) }}
+                <p class="amount-blur text-xs text-secondary tabular-nums">{{ _("%(spent)s rangé", spent=line.spent | eur) }} · {{ _("%(pending)s encore à ranger", pending=line.pending | eur) }}{% if line.committed %} · {{ _("%(amount)s engagés", amount=line.committed | eur) }}{% endif %}</p>
               </div>
               <div class="flex flex-col gap-2 text-sm">
                 <p class="text-primary">{{ verdict_word(lv) }}.
