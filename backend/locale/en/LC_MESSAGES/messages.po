@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Twiga\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 19:38+0000\n"
+"POT-Creation-Date: 2026-12-20 22:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -6889,8 +6889,12 @@ msgid "Revenus"
 msgstr "Income"
 
 #, python-format
-msgid "Revenus %(year)s, impôt payé en %(next)s."
-msgstr "%(year)s income, tax paid in %(next)s."
+msgid "Revenus %(year)s"
+msgstr "%(year)s income"
+
+#, python-format
+msgid "Revenus %(year)s, impôt payé en %(next)s : c'est le barème « %(next)s » des textes officiels."
+msgstr "%(year)s income, tax paid in %(next)s: this is the official \"%(next)s\" scale."
 
 msgid "Revenus de l'année"
 msgstr "Income for the year"
@@ -9494,4 +9498,7 @@ msgstr "≥ 90 %%"
 
 #~ msgid "Total annuel, avant l'abattement de 10 %%."
 #~ msgstr "Annual total, before the 10%% allowance."
+
+#~ msgid "Revenus %(year)s, impôt payé en %(next)s."
+#~ msgstr "%(year)s income, tax paid in %(next)s."
 

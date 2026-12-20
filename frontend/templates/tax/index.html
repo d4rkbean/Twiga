@@ -46,12 +46,12 @@
         <div class="flex flex-wrap gap-2">
           {% for y in years %}
           <a href="/tax?year={{ y }}" class="btn btn-secondary {% if y == year %}bg-accent-soft font-semibold{% endif %}" {% if y == year %}aria-current="page"{% endif %}>
-            {{ y }}
+            {% trans year=y %}Revenus {{ year }}{% endtrans %}
             {% if saved_years.get(y) %}<span class="text-xs text-secondary">{% trans n=saved_years[y].months %}{{ n }} mois{% endtrans %}</span>{% endif %}
           </a>
           {% endfor %}
         </div>
-        <p class="text-xs text-secondary">{% trans year=year, next=year + 1 %}Revenus {{ year }}, impôt payé en {{ next }}.{% endtrans %}</p>
+        <p class="text-xs text-secondary">{% trans year=year, next=year + 1 %}Revenus {{ year }}, impôt payé en {{ next }} : c'est le barème « {{ next }} » des textes officiels.{% endtrans %}</p>
       </nav>
 
       <section class="card flex flex-col gap-3">
