@@ -522,3 +522,35 @@ def test_the_page_proposes_the_advance_from_the_saved_previous_year(clients, cle
     assert "l'acompte attendu est d'environ" in text_of(html)
     html = page_of(clients, "viewer", "/tax?calc=1&year=2026&s1=40000&hs=3000&ac=900")
     assert "Acompte de crédit d'impôt reçu en janvier" in text_of(html)
+
+
+# --- tranche marginale quand le plafonnement du quotient familial joue --------------------
+
+
+def _capped_household(**extra):
+    # Couple, 2 enfants, 73 582 € imposables : le plafonnement des demi-parts s'applique (2025).
+    return Household(couple=True, children=2, other_income=D(73582), per_ceiling_1=D(35601), **extra)
+
+
+def test_the_gross_tax_is_capped_at_the_family_advantage():
+    result = compute_tax(_capped_household(), 2025)
+    assert result.family_cap_applied and result.gross_tax == D(4669)  # 8 282,62 - 2 x 1 807
+
+
+def test_the_marginal_rate_is_the_one_of_the_capped_calculation():
+    with_per = compute_tax(_capped_household(per_payment_1=D(1000)), 2025)
+    plain = compute_tax(_capped_household(), 2025)
+    assert plain.marginal_rate == D("0.30")  # et non 11 % : 1 000 € de PER économisent 300 €
+    assert plain.gross_tax - with_per.gross_tax == D(300)
+
+
+def test_the_marginal_rate_falls_back_once_the_cap_stops_applying():
+    result = compute_tax(_capped_household(per_payment_1=D(3000)), 2025)
+    assert not result.family_cap_applied and result.marginal_rate == D("0.11")
+
+
+def test_the_room_ends_where_the_cap_stops_applying():
+    room = simulate(_capped_household(), 2025).bracket_room
+    assert room is not None and 2000 < room < 2200
+    assert compute_tax(_capped_household(per_payment_1=room - 1), 2025).family_cap_applied
+    assert not compute_tax(_capped_household(per_payment_1=room), 2025).family_cap_applied
