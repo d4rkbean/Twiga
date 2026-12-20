@@ -301,6 +301,49 @@ def per_deduction_allowed(household: Household) -> tuple[Decimal, Decimal]:
     return deductible, paid - deductible
 
 
+def _gross_tax(taxable: Decimal, parts: Decimal, base_parts: Decimal, year: TaxYear) -> tuple[Decimal, bool]:
+    """Barème avec quotient familial, puis plafonnement de l'avantage des demi-parts en plus."""
+    with_children = bracket_tax(taxable / parts, year) * parts
+    if parts > base_parts:
+        without_children = bracket_tax(taxable / base_parts, year) * base_parts
+        max_advantage = year.half_part_cap * (parts - base_parts) * 2
+        if without_children - with_children > max_advantage:
+            return without_children - max_advantage, True
+    return with_children, False
+
+
+def _marginal(taxable: Decimal, parts: Decimal, base_parts: Decimal, cap_applied: bool, year: TaxYear) -> Decimal:
+    """Taux de l'euro suivant. Quand le plafonnement joue, l'impôt suit le barème SANS les
+    demi-parts en plus : c'est la tranche de ce calcul-là, pas celle du quotient familial."""
+    return marginal_rate(taxable / (base_parts if cap_applied else parts), year)
+
+
+def bracket_room(taxable: Decimal, parts: Decimal, base_parts: Decimal, year: TaxYear) -> Decimal | None:
+    """Baisse du revenu imposable possible avant que l'euro suivant soit moins économisé
+    (fin de la tranche ou fin du plafonnement du quotient familial) ; None hors impôt."""
+    _gross, capped = _gross_tax(taxable, parts, base_parts, year)
+    divisor = base_parts if capped else parts
+    if marginal_rate(taxable / divisor, year) <= 0:
+        return None
+    lower = ZERO
+    for limit, _rate in year.brackets:
+        if limit is None or taxable / divisor <= limit:
+            break
+        lower = limit
+    room = max(taxable - lower * divisor, ZERO)
+    if capped:
+        # Le plafonnement s'arrête dès que l'avantage des demi-parts passe sous le plafond.
+        low, high = 0, int(taxable)
+        while high - low > 1:
+            middle = (low + high) // 2
+            if _gross_tax(taxable - middle, parts, base_parts, year)[1]:
+                low = middle
+            else:
+                high = middle
+        room = min(room, Decimal(high))
+    return room
+
+
 def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxResult:
     year = tax_year(income_year)
     parts = parts_count(household.couple, household.children)
@@ -322,16 +365,7 @@ def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxRes
     per_deduction = min(deductible, gross_income)
     taxable = max(gross_income - per_deduction, ZERO)
 
-    tax_with_children = bracket_tax(taxable / parts, year) * parts
-    gross_tax = tax_with_children
-    cap_applied = False
-    if parts > base_parts:
-        tax_without_children = bracket_tax(taxable / base_parts, year) * base_parts
-        extra_half_parts = (parts - base_parts) * 2
-        max_advantage = year.half_part_cap * extra_half_parts
-        if tax_without_children - tax_with_children > max_advantage:
-            gross_tax = tax_without_children - max_advantage
-            cap_applied = True
+    gross_tax, cap_applied = _gross_tax(taxable, parts, base_parts, year)
     gross_tax = _round_euro(gross_tax)
 
     decote_base = year.decote_couple if household.couple else year.decote_single
@@ -432,7 +466,7 @@ def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxRes
         advance=advance,
         ijss_tax=ijss_tax,
         balance=balance,
-        marginal_rate=marginal_rate(taxable / parts, year),
+        marginal_rate=_marginal(taxable, parts, base_parts, cap_applied, year),
         average_rate=average,
     )
 
@@ -506,14 +540,8 @@ def per_plan(household: Household, income_year: int = DEFAULT_YEAR) -> PerPlan:
     def at(amount: Decimal) -> TaxResult:
         return compute_tax(_with(base, **_per_split(base, amount)), income_year)
 
-    bracket_room: Decimal | None = None
-    if none.marginal_rate > 0:
-        lower = ZERO
-        for limit, _rate in none.year.brackets:
-            if limit is None or none.taxable_income / none.parts <= limit:
-                break
-            lower = limit
-        bracket_room = max(none.taxable_income - lower * none.parts, ZERO)
+    base_parts = Decimal("2") if household.couple else Decimal("1")
+    room = bracket_room(none.taxable_income, none.parts, base_parts, none.year)
 
     zero_balance: Decimal | None = None
     if none.balance > 0 and at(ceiling).balance <= 0:
@@ -531,8 +559,8 @@ def per_plan(household: Household, income_year: int = DEFAULT_YEAR) -> PerPlan:
     for share in (Decimal("0.25"), Decimal("0.5"), Decimal("0.75")):
         wanted[min(_round_to_fifty(ceiling * share), ceiling)] = None
     wanted[whole(ceiling)] = "plafond"
-    if bracket_room is not None and 0 < bracket_room < ceiling:
-        wanted[whole(bracket_room)] = "tranche"
+    if room is not None and 0 < room < ceiling:
+        wanted[whole(room)] = "tranche"
     if zero_balance is not None:
         wanted[zero_balance] = "solde"
     chosen = max(household.per_payment_1, ZERO) + (max(household.per_payment_2, ZERO) if household.couple else ZERO)
@@ -557,7 +585,7 @@ def per_plan(household: Household, income_year: int = DEFAULT_YEAR) -> PerPlan:
     return PerPlan(
         steps=tuple(steps),
         ceiling_total=ceiling,
-        bracket_room=bracket_room,
+        bracket_room=room,
         zero_balance=zero_balance,
         base_marginal_rate=none.marginal_rate,
         base_balance=none.balance,
@@ -596,16 +624,8 @@ def simulate(household: Household, income_year: int = DEFAULT_YEAR) -> Simulatio
 
     # Jusqu'où descendre avant de quitter la tranche actuelle : au-delà, chaque
     # euro versé économise moins.
-    year = result.year
-    room: Decimal | None = None
-    taxable = result.taxable_income
-    if result.marginal_rate > 0:
-        lower = ZERO
-        for limit, _rate in year.brackets:
-            if limit is None or taxable / result.parts <= limit:
-                break
-            lower = limit
-        room = max(taxable - lower * result.parts, ZERO)
+    base_parts = Decimal("2") if household.couple else Decimal("1")
+    room = bracket_room(result.taxable_income, result.parts, base_parts, result.year)
 
     return Simulation(
         result=result,
