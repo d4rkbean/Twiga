@@ -151,6 +151,13 @@ class Household:
     # Salaires nets imposables (avant abattement de 10 %) des deux déclarants.
     salary_1: Decimal = ZERO
     salary_2: Decimal = ZERO
+    # IJSS (indemnités journalières de la Sécurité sociale) imposables de chaque déclarant, en
+    # complément du salaire : imposées comme un salaire (même abattement de 10 %), mais hors du
+    # prélèvement à la source de l'employeur. `ijss_withheld_*` : ce que la caisse a pu prélever.
+    ijss_1: Decimal = ZERO
+    ijss_2: Decimal = ZERO
+    ijss_withheld_1: Decimal = ZERO
+    ijss_withheld_2: Decimal = ZERO
     # Autres revenus du foyer, déjà nets et imposables au barème.
     other_income: Decimal = ZERO
     # PER : plafond de déduction disponible (avis d'impôt) et versement envisagé, par déclarant.
@@ -208,6 +215,7 @@ class TaxResult:
     other_credit: Decimal
     net_tax: Decimal  # peut être négatif : les crédits d'impôt sont remboursés
     withheld: Decimal
+    ijss_tax: Decimal  # impôt supplémentaire dû aux IJSS, hors tout prélèvement de l'employeur
     balance: Decimal  # > 0 : à payer à la rentrée ; < 0 : à recevoir
     marginal_rate: Decimal
     average_rate: Decimal
@@ -286,9 +294,13 @@ def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxRes
 
     salary_1 = max(household.salary_1, ZERO)
     salary_2 = max(household.salary_2, ZERO) if household.couple else ZERO
+    ijss_1 = max(household.ijss_1, ZERO)
+    ijss_2 = max(household.ijss_2, ZERO) if household.couple else ZERO
+    # L'abattement de 10 % porte sur le total salaire + IJSS de chaque déclarant.
+    taxed_1, taxed_2 = salary_1 + ijss_1, salary_2 + ijss_2
     salaries = (
-        salary_1 - salary_deduction(salary_1, year)
-        + salary_2 - salary_deduction(salary_2, year)
+        taxed_1 - salary_deduction(taxed_1, year)
+        + taxed_2 - salary_deduction(taxed_2, year)
     )
     gross_income = salaries + max(household.other_income, ZERO)
 
@@ -367,7 +379,15 @@ def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxRes
         if household.withheld_2 is not None
         else salary_2 * max(household.withholding_rate_2, ZERO) / HUNDRED
     )
-    withheld = _round_euro(withheld_1 + withheld_2)
+    withheld = _round_euro(
+        withheld_1 + withheld_2
+        + max(household.ijss_withheld_1, ZERO)
+        + (max(household.ijss_withheld_2, ZERO) if household.couple else ZERO)
+    )
+    ijss_tax = ZERO
+    if ijss_1 > 0 or ijss_2 > 0:
+        without = compute_tax(_with(household, ijss_1=ZERO, ijss_2=ZERO), income_year)
+        ijss_tax = net_tax - without.net_tax
     balance = net_tax - withheld
     total_income = salaries + max(household.other_income, ZERO)
     average = (tax_after_decote / total_income) if total_income > 0 else ZERO
@@ -394,6 +414,7 @@ def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxRes
         other_credit=other_credit,
         net_tax=net_tax,
         withheld=withheld,
+        ijss_tax=ijss_tax,
         balance=balance,
         marginal_rate=marginal_rate(taxable / parts, year),
         average_rate=average,

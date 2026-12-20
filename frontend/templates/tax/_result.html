@@ -33,6 +33,11 @@
     <p class="text-sm text-secondary">
       {% trans net=r.net_tax | eur, withheld=r.withheld | eur %}Impôt de {{ net }}, dont {{ withheld }} déjà prélevé à la source.{% endtrans %}
     </p>
+    {% if r.ijss_tax > 0 %}
+    <p class="text-sm text-secondary">
+      {% trans amount=r.ijss_tax | eur %}Dont {{ amount }} dus aux IJSS, que l'employeur ne prélève pas : c'est la part à prévoir en plus.{% endtrans %}
+    </p>
+    {% endif %}
   </section>
 
   {% for person in people %}

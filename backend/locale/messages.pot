@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 22:57+0000\n"
+"POT-Creation-Date: 2026-12-20 10:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3462,6 +3462,12 @@ msgstr ""
 msgid "Dons et associations"
 msgstr ""
 
+#, python-format
+msgid ""
+"Dont %(amount)s dus aux IJSS, que l'employeur ne prélève pas : c'est la "
+"part à prévoir en plus."
+msgstr ""
+
 msgid "Dont virements (is_transfer = true)"
 msgstr ""
 
@@ -4338,6 +4344,12 @@ msgstr ""
 msgid "Hérite"
 msgstr ""
 
+msgid "IJSS imposables, déclarant 1"
+msgstr ""
+
+msgid "IJSS imposables, déclarant 2"
+msgstr ""
+
 msgid "Icône"
 msgstr ""
 
@@ -4596,6 +4608,12 @@ msgid "Inactifs ou annulés ?"
 msgstr ""
 
 msgid "Inclure"
+msgstr ""
+
+msgid ""
+"Indemnités journalières de la Sécurité sociale de l'année, nettes de la "
+"part exonérée (ALD, accident du travail). Imposées comme un salaire, mais"
+" sans prélèvement de l'employeur."
 msgstr ""
 
 msgid ""
@@ -6869,6 +6887,12 @@ msgstr ""
 msgid "Prélevé jusqu'au dernier mois saisi (%(month)s) : %(amount)s."
 msgstr ""
 
+msgid "Prélevé sur les IJSS, déclarant 1"
+msgstr ""
+
+msgid "Prélevé sur les IJSS, déclarant 2"
+msgstr ""
+
 msgid "Prélèvement"
 msgstr ""
 
@@ -7847,6 +7871,11 @@ msgid "Sessions ouvertes"
 msgstr ""
 
 msgid "Seul un administrateur voit cette page."
+msgstr ""
+
+msgid ""
+"Seulement si la caisse a appliqué un prélèvement à la source (voir "
+"l'attestation de paiement). Laisser vide sinon."
 msgstr ""
 
 msgid "Shopping"
