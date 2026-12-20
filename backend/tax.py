@@ -191,6 +191,19 @@ class Household:
     # est connu, il remplace « salaire × taux », qui suppose un taux unique sur douze mois.
     withheld_1: Decimal | None = None
     withheld_2: Decimal | None = None
+    # Acompte de crédit d'impôt déjà versé en janvier (emploi à domicile, garde d'enfant) :
+    # une avance sur le crédit de l'année, à retirer du solde.
+    advance_credit: Decimal = ZERO
+
+
+# Part du crédit de l'année précédente versée en acompte en janvier.
+ADVANCE_RATE = Decimal("0.6")
+
+
+def advance_estimate(previous: "TaxResult") -> Decimal:
+    """Acompte attendu en janvier d'après le calcul de l'année précédente (60 % des crédits
+    emploi à domicile et garde d'enfant). Une estimation : seul l'avis d'impôt fait foi."""
+    return _round_euro((previous.home_help_credit + previous.childcare_credit) * ADVANCE_RATE)
 
 
 @dataclass(frozen=True)
@@ -215,6 +228,7 @@ class TaxResult:
     other_credit: Decimal
     net_tax: Decimal  # peut être négatif : les crédits d'impôt sont remboursés
     withheld: Decimal
+    advance: Decimal  # acompte de crédit déjà reçu, compté dans ce qui est déjà versé
     ijss_tax: Decimal  # impôt supplémentaire dû aux IJSS, hors tout prélèvement de l'employeur
     balance: Decimal  # > 0 : à payer à la rentrée ; < 0 : à recevoir
     marginal_rate: Decimal
@@ -388,7 +402,8 @@ def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxRes
     if ijss_1 > 0 or ijss_2 > 0:
         without = compute_tax(_with(household, ijss_1=ZERO, ijss_2=ZERO), income_year)
         ijss_tax = net_tax - without.net_tax
-    balance = net_tax - withheld
+    advance = _round_euro(max(household.advance_credit, ZERO))
+    balance = net_tax - withheld - advance
     total_income = salaries + max(household.other_income, ZERO)
     average = (tax_after_decote / total_income) if total_income > 0 else ZERO
 
@@ -414,6 +429,7 @@ def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxRes
         other_credit=other_credit,
         net_tax=net_tax,
         withheld=withheld,
+        advance=advance,
         ijss_tax=ijss_tax,
         balance=balance,
         marginal_rate=marginal_rate(taxable / parts, year),

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Twiga\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 10:19+0000\n"
+"POT-Creation-Date: 2026-12-20 19:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -1437,6 +1437,9 @@ msgstr "Full access: operations, settings, users, import and restore."
 msgid "Achats divers"
 msgstr "Miscellaneous purchases"
 
+msgid "Acompte de crédit d'impôt reçu en janvier"
+msgstr "Tax credit advance received in January"
+
 msgid "Actif"
 msgstr "Active"
 
@@ -1725,6 +1728,10 @@ msgstr[1] "After this one, %(n)s others, then the month's review."
 
 msgid "Après celle-ci, le bilan du mois."
 msgstr "After this one, the month's review."
+
+#, python-format
+msgid "Après déduction de l'acompte de crédit d'impôt de %(amount)s reçu en janvier."
+msgstr "After deducting the %(amount)s tax credit advance received in January."
 
 #, python-format
 msgid "Après le lot, %(n)s question, puis le bilan du mois."
@@ -3041,6 +3048,10 @@ msgstr "Cumulative"
 msgid "Cumul impôt"
 msgstr "Tax to date"
 
+#, python-format
+msgid "D'après l'année %(previous)s enregistrée, l'acompte attendu est d'environ %(amount)s (60 %% des crédits). L'avis d'impôt fait foi."
+msgstr "Based on the saved year %(previous)s, the expected advance is about %(amount)s (60 %% of the credits). Your tax notice prevails."
+
 msgid "D'après les droits de l'application."
 msgstr "From the rights of the application."
 
@@ -3545,6 +3556,10 @@ msgstr "Location"
 
 msgid "Emploi à domicile (ménage, garde à domicile, soutien scolaire...)"
 msgstr "Home employment (cleaning, home childcare, tutoring...)"
+
+#, python-format
+msgid "Emploi à domicile, garde d'enfant : 60 %% du crédit de l'année précédente, versé en janvier. Il est retiré du solde. Laisser vide si tu n'en as pas reçu."
+msgstr "Home help, childcare: 60 %% of the previous year's credit, paid in January. It is deducted from the balance. Leave empty if you received none."
 
 #, python-format
 msgid "En %(month)s :"
