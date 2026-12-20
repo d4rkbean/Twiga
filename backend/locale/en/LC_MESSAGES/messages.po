@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Twiga\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 22:57+0000\n"
+"POT-Creation-Date: 2026-12-20 10:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -3223,6 +3223,10 @@ msgstr "Donations to help people in difficulty"
 msgid "Dons et associations"
 msgstr "Donations and charities"
 
+#, python-format
+msgid "Dont %(amount)s dus aux IJSS, que l'employeur ne prélève pas : c'est la part à prévoir en plus."
+msgstr "Of which %(amount)s is due to sickness benefit (IJSS), which the employer does not withhold: this is the part to set aside on top."
+
 msgid "Dont virements (is_transfer = true)"
 msgstr "Of which transfers (is_transfer = true)"
 
@@ -4027,6 +4031,12 @@ msgstr "Accommodation"
 msgid "Hérite"
 msgstr "Inherits"
 
+msgid "IJSS imposables, déclarant 1"
+msgstr "Taxable IJSS, filer 1"
+
+msgid "IJSS imposables, déclarant 2"
+msgstr "Taxable IJSS, filer 2"
+
 msgid "Icône"
 msgstr "Icon"
 
@@ -4261,6 +4271,9 @@ msgstr "Inactive or cancelled?"
 
 msgid "Inclure"
 msgstr "Include"
+
+msgid "Indemnités journalières de la Sécurité sociale de l'année, nettes de la part exonérée (ALD, accident du travail). Imposées comme un salaire, mais sans prélèvement de l'employeur."
+msgstr "Sickness benefit (IJSS) received over the year, net of the exempt part (long-term illness, work accident). Taxed like a salary, but with no withholding by the employer."
 
 msgid "Indique le numéro du chèque, ou choisis un moyen de paiement comme Wero ou PayPal. L'un des deux suffit."
 msgstr "Enter the check number, or pick a payment means such as Wero or PayPal. Either one is enough."
@@ -6318,6 +6331,12 @@ msgstr "Withheld"
 msgid "Prélevé jusqu'au dernier mois saisi (%(month)s) : %(amount)s."
 msgstr "Withheld up to the last month entered (%(month)s): %(amount)s."
 
+msgid "Prélevé sur les IJSS, déclarant 1"
+msgstr "Withheld on IJSS, filer 1"
+
+msgid "Prélevé sur les IJSS, déclarant 2"
+msgstr "Withheld on IJSS, filer 2"
+
 msgid "Prélèvement"
 msgstr "Direct debit"
 
@@ -7238,6 +7257,9 @@ msgstr "Open sessions"
 
 msgid "Seul un administrateur voit cette page."
 msgstr "Only an administrator sees this page."
+
+msgid "Seulement si la caisse a appliqué un prélèvement à la source (voir l'attestation de paiement). Laisser vide sinon."
+msgstr "Only if the fund applied withholding at source (see the payment statement). Leave empty otherwise."
 
 msgid "Shopping"
 msgstr "Shopping"

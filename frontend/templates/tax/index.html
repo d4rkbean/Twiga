@@ -77,6 +77,14 @@
           {{ money("s1", _("Salaire net imposable, déclarant 1"), _("Total annuel, avant l'abattement de 10 %%. Ignoré si la paie est saisie mois par mois.")) }}
           {{ money("s2", _("Salaire net imposable, déclarant 2")) }}
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {{ money("i1", _("IJSS imposables, déclarant 1"), _("Indemnités journalières de la Sécurité sociale de l'année, nettes de la part exonérée (ALD, accident du travail). Imposées comme un salaire, mais sans prélèvement de l'employeur.")) }}
+          {{ money("i2", _("IJSS imposables, déclarant 2")) }}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {{ money("iw1", _("Prélevé sur les IJSS, déclarant 1"), _("Seulement si la caisse a appliqué un prélèvement à la source (voir l'attestation de paiement). Laisser vide sinon.")) }}
+          {{ money("iw2", _("Prélevé sur les IJSS, déclarant 2")) }}
+        </div>
         {{ money("oi", _("Autres revenus nets imposables du foyer"), _("Déjà nets de charges (revenus fonciers, par exemple). Laisser vide s'il n'y en a pas.")) }}
       </section>
 

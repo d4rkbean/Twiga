@@ -453,3 +453,44 @@ def test_the_tax_data_survives_a_backup_and_a_restore(clients, clean_tax_years):
     with SessionLocal() as db:
         params, months = crud.get_tax_year(db, 2025)
     assert params["pc1"] == "17860" and months[1][9].rate == D("7.2") and months[1][9].cumul == D("1202.59")
+
+
+# --- IJSS : imposées, mais pas prélevées par l'employeur ---------------------------------
+
+
+def test_ijss_are_taxed_like_a_salary_but_not_withheld():
+    base = Household(salary_1=D(40000), salary_2=D(20000), withholding_rate_1=D(5), withholding_rate_2=D(4))
+    with_ijss = Household(**{**base.__dict__, "ijss_2": D(6000)})
+    plain, result = compute_tax(base, 2026), compute_tax(with_ijss, 2026)
+    assert result.withheld == plain.withheld  # rien de plus prélevé sur les IJSS
+    assert result.net_tax > plain.net_tax
+    assert result.ijss_tax == result.net_tax - plain.net_tax
+    assert result.balance == plain.balance + result.ijss_tax
+
+
+def test_the_ten_percent_deduction_covers_salary_and_ijss_together():
+    year = tax_year(2026)
+    result = compute_tax(Household(couple=False, salary_1=D(20000), ijss_1=D(5000)), 2026)
+    assert result.salaries_after_deduction == D(25000) - salary_deduction(D(25000), year)
+
+
+def test_what_the_fund_withheld_on_ijss_is_deducted():
+    household = Household(salary_1=D(30000), ijss_1=D(4000), ijss_withheld_1=D(300))
+    assert compute_tax(household, 2026).withheld == D(300)
+
+
+def test_no_ijss_means_no_extra_line():
+    assert compute_tax(Household(salary_1=D(30000)), 2026).ijss_tax == 0
+
+
+def test_a_single_person_ignores_the_second_ijss():
+    household = Household(couple=False, salary_1=D(30000), ijss_2=D(9000), ijss_withheld_2=D(500))
+    result = compute_tax(household, 2026)
+    assert result.ijss_tax == 0 and result.withheld == 0
+
+
+def test_the_page_shows_the_tax_due_to_ijss(clients):
+    html = page_of(clients, "viewer", "/tax?calc=1&year=2026&s1=30000&s2=20000&w1=5&w2=4&i2=6000")
+    assert "dus aux IJSS" in text_of(html)
+    html = page_of(clients, "viewer", "/tax?calc=1&year=2026&s1=30000&s2=20000&w1=5&w2=4")
+    assert "dus aux IJSS" not in text_of(html)
