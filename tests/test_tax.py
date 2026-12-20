@@ -494,3 +494,31 @@ def test_the_page_shows_the_tax_due_to_ijss(clients):
     assert "dus aux IJSS" in text_of(html)
     html = page_of(clients, "viewer", "/tax?calc=1&year=2026&s1=30000&s2=20000&w1=5&w2=4")
     assert "dus aux IJSS" not in text_of(html)
+
+
+# --- acompte de crédit d'impôt de janvier ------------------------------------------------
+
+
+def test_the_january_advance_is_taken_off_the_balance():
+    base = Household(salary_1=D(40000), home_help_spent=D(4000), withholding_rate_1=D(5))
+    plain = compute_tax(base, 2026)
+    advanced = compute_tax(Household(**{**base.__dict__, "advance_credit": D(1200)}), 2026)
+    assert advanced.net_tax == plain.net_tax and advanced.withheld == plain.withheld
+    assert advanced.advance == 1200 and advanced.balance == plain.balance - 1200
+
+
+def test_no_advance_changes_nothing():
+    assert compute_tax(Household(salary_1=D(40000)), 2026).advance == 0
+
+
+def test_the_advance_estimate_is_sixty_percent_of_last_years_credits():
+    previous = compute_tax(Household(salary_1=D(40000), home_help_spent=D(3000), childcare_spent=D(1000)), 2025)
+    assert tax.advance_estimate(previous) == (previous.home_help_credit + previous.childcare_credit) * D("0.6")
+
+
+def test_the_page_proposes_the_advance_from_the_saved_previous_year(clients, clean_tax_years):
+    clients["admin"].post("/tax/save", data={"year": "2025", "calc": "1", "s1": "40000", "hs": "3000", "hr": "50", "hc": "12000"})
+    html = page_of(clients, "viewer", "/tax?year=2026")
+    assert "l'acompte attendu est d'environ" in text_of(html)
+    html = page_of(clients, "viewer", "/tax?calc=1&year=2026&s1=40000&hs=3000&ac=900")
+    assert "Acompte de crédit d'impôt reçu en janvier" in text_of(html)

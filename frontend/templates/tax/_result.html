@@ -33,6 +33,11 @@
     <p class="text-sm text-secondary">
       {% trans net=r.net_tax | eur, withheld=r.withheld | eur %}Impôt de {{ net }}, dont {{ withheld }} déjà prélevé à la source.{% endtrans %}
     </p>
+    {% if r.advance > 0 %}
+    <p class="text-sm text-secondary">
+      {% trans amount=r.advance | eur %}Après déduction de l'acompte de crédit d'impôt de {{ amount }} reçu en janvier.{% endtrans %}
+    </p>
+    {% endif %}
     {% if r.ijss_tax > 0 %}
     <p class="text-sm text-secondary">
       {% trans amount=r.ijss_tax | eur %}Dont {{ amount }} dus aux IJSS, que l'employeur ne prélève pas : c'est la part à prévoir en plus.{% endtrans %}
@@ -218,6 +223,12 @@
         <dt class="text-secondary">{{ _("Déjà prélevé à la source") }}</dt>
         <dd class="amount-blur tabular-nums text-primary">− {{ r.withheld | eur }}</dd>
       </div>
+      {% if r.advance > 0 %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Acompte de crédit d'impôt reçu en janvier") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ r.advance | eur }}</dd>
+      </div>
+      {% endif %}
     </dl>
     <p class="text-xs text-secondary">
       {% trans marginal=r.marginal_rate | percent, average=r.average_rate | percent %}Tranche marginale : {{ marginal }}. Taux moyen d'imposition : {{ average }}.{% endtrans %}

@@ -32,7 +32,7 @@ _DEFAULTS = {
     "hs": "", "hr": "50", "hc": "12000", "gj": "", "gb": "", "gi": "",
     "gk": "", "gn": "1",
     "d1": "", "d2": "", "ro": "", "co": "",
-    "w1": "", "w2": "",
+    "w1": "", "w2": "", "ac": "",
 }
 
 
@@ -151,7 +151,19 @@ def _household(values: dict, years: dict[int, tax.PersonYear]) -> tax.Household:
         withholding_rate_2=tax.parse_amount(values["w2"]),
         withheld_1=withheld[1],
         withheld_2=withheld[2],
+        advance_credit=tax.parse_amount(values["ac"]),
     )
+
+
+def _advance_estimate(db: Session, year: int) -> Decimal | None:
+    """L'acompte de janvier d'après l'année précédente, si elle est enregistrée et ouvre droit à crédit."""
+    saved = crud.get_tax_year(db, year - 1)
+    if saved is None:
+        return None
+    values = _saved_values(*saved)
+    previous = {person: tax.person_year(_month_inputs(values, person)) for person in PEOPLE}
+    estimate = tax.advance_estimate(tax.compute_tax(_household(values, previous), year - 1))
+    return estimate if estimate > 0 else None
 
 
 @router.get("", response_class=HTMLResponse)
@@ -182,6 +194,7 @@ def tax_page(request: Request, db: Session = Depends(get_db)):
         "is_saved": saved is not None,
         "just_saved": "saved" in query,
         "month_names": month_names(),
+        "advance_estimate": _advance_estimate(db, year),
     }
     return templates.TemplateResponse("tax/index.html", context)
 

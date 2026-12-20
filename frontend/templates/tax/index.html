@@ -173,6 +173,10 @@
           {{ money("w1", _("Taux, déclarant 1 (%%)"), _("Le taux prélevé chaque mois sur le salaire. Ignoré si la paie est saisie mois par mois."), "0") }}
           {{ money("w2", _("Taux, déclarant 2 (%%)")) }}
         </div>
+        {{ money("ac", _("Acompte de crédit d'impôt reçu en janvier"), _("Emploi à domicile, garde d'enfant : 60 %% du crédit de l'année précédente, versé en janvier. Il est retiré du solde. Laisser vide si tu n'en as pas reçu.")) }}
+        {% if advance_estimate %}
+        <p class="text-xs text-secondary">{% trans amount=advance_estimate | eur, previous=year - 1 %}D'après l'année {{ previous }} enregistrée, l'acompte attendu est d'environ {{ amount }} (60 % des crédits). L'avis d'impôt fait foi.{% endtrans %}</p>
+        {% endif %}
       </section>
 
       <div class="flex flex-wrap gap-2">
