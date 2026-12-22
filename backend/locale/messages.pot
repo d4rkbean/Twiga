@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 19:38+0000\n"
+"POT-Creation-Date: 2026-12-20 22:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -7489,7 +7489,13 @@ msgid "Revenus"
 msgstr ""
 
 #, python-format
-msgid "Revenus %(year)s, impôt payé en %(next)s."
+msgid "Revenus %(year)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"Revenus %(year)s, impôt payé en %(next)s : c'est le barème « %(next)s » "
+"des textes officiels."
 msgstr ""
 
 msgid "Revenus de l'année"

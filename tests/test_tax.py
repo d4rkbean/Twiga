@@ -554,3 +554,9 @@ def test_the_room_ends_where_the_cap_stops_applying():
     assert room is not None and 2000 < room < 2200
     assert compute_tax(_capped_household(per_payment_1=room - 1), 2025).family_cap_applied
     assert not compute_tax(_capped_household(per_payment_1=room), 2025).family_cap_applied
+
+
+def test_year_buttons_say_which_income_year_they_are(clients):
+    body = text_of(page_of(clients, "viewer", "/tax?year=2026"))
+    assert "Revenus 2025" in body and "Revenus 2026" in body
+    assert "impôt payé en 2027" in body and "barème « 2027 » des textes officiels" in body
