@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Twiga\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:43+0000\n"
+"POT-Creation-Date: 2026-12-22 22:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -1415,6 +1415,10 @@ msgstr "Drop"
 
 msgid "Abandonner cette prévision ?"
 msgstr "Drop this planned expense?"
+
+#, python-format
+msgid "Abattement de 10 %%"
+msgstr "10 %% deduction"
 
 msgid "Abonnements"
 msgstr "Subscriptions"
@@ -3327,6 +3331,10 @@ msgstr "Shift income"
 msgid "Décide ce que Twiga propose comme ressources du mois dans Le Cap : un compte qui reçoit les virements, ou un montant fixe."
 msgstr "Decide what Twiga suggests as the month's income in Le Cap: an account that receives the transfers, or a fixed amount."
 
+#, python-format
+msgid "Déclarant %(n)s : salaire et IJSS"
+msgstr "Filer %(n)s: salary and IJSS"
+
 msgid "Décote"
 msgstr "Tax reduction (décote)"
 
@@ -4045,6 +4053,10 @@ msgstr "Accommodation"
 
 msgid "Hérite"
 msgstr "Inherits"
+
+#, python-format
+msgid "IJSS imposables : %(amount)s, non prélevées par l'employeur."
+msgstr "Taxable IJSS: %(amount)s, not withheld by the employer."
 
 msgid "IJSS imposables, déclarant 1"
 msgstr "Taxable IJSS, filer 1"
@@ -5680,12 +5692,16 @@ msgstr "Net: %(net)s. Touch a line to open it."
 msgid "Net imposable"
 msgstr "Net taxable"
 
-#, python-format
-msgid "Net imposable de l'année : %(amount)s."
-msgstr "Net taxable for the year: %(amount)s."
-
 msgid "Net imposable de la fiche de paie et taux de prélèvement du mois. Le « cumul impôt » de la fiche est facultatif : il sert à vérifier la saisie. Un mois sans taux reprend celui du précédent, et les mois à venir sont estimés comme le dernier mois saisi."
 msgstr "Net taxable pay from the payslip and the month's withholding rate. The payslip's \"tax to date\" figure is optional: it is used to check what you entered. A month without a rate takes the previous month's, and upcoming months are estimated like the last month entered."
+
+#, python-format
+msgid "Net imposable de la paie sur l'année : %(amount)s."
+msgstr "Taxable net pay over the year: %(amount)s."
+
+#, python-format
+msgid "Net imposable, déclarant %(n)s"
+msgstr "Taxable net, filer %(n)s"
 
 msgid "Nom"
 msgstr "Name"
@@ -8769,6 +8785,10 @@ msgid "dont le ticket a été importé — les autres n'apparaissent pas ici. Mo
 msgstr "whose receipt was imported — the others don't appear here. Amounts"
 
 #, python-format
+msgid "dont salaire %(salary)s et IJSS %(ijss)s"
+msgstr "of which salary %(salary)s and IJSS %(ijss)s"
+
+#, python-format
 msgid "du %(first)s au %(last)s"
 msgstr "from %(first)s to %(last)s"
 
@@ -9501,4 +9521,7 @@ msgstr "≥ 90 %%"
 
 #~ msgid "Revenus %(year)s, impôt payé en %(next)s."
 #~ msgstr "%(year)s income, tax paid in %(next)s."
+
+#~ msgid "Net imposable de l'année : %(amount)s."
+#~ msgstr "Net taxable for the year: %(amount)s."
 

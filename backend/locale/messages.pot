@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 22:43+0000\n"
+"POT-Creation-Date: 2026-12-22 22:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1487,6 +1487,10 @@ msgid "Abandonner"
 msgstr ""
 
 msgid "Abandonner cette prévision ?"
+msgstr ""
+
+#, python-format
+msgid "Abattement de 10 %%"
 msgstr ""
 
 msgid "Abonnements"
@@ -3588,6 +3592,10 @@ msgid ""
 "compte qui reçoit les virements, ou un montant fixe."
 msgstr ""
 
+#, python-format
+msgid "Déclarant %(n)s : salaire et IJSS"
+msgstr ""
+
 msgid "Décote"
 msgstr ""
 
@@ -4364,6 +4372,10 @@ msgid "Hébergement"
 msgstr ""
 
 msgid "Hérite"
+msgstr ""
+
+#, python-format
+msgid "IJSS imposables : %(amount)s, non prélevées par l'employeur."
 msgstr ""
 
 msgid "IJSS imposables, déclarant 1"
@@ -6193,15 +6205,19 @@ msgstr ""
 msgid "Net imposable"
 msgstr ""
 
-#, python-format
-msgid "Net imposable de l'année : %(amount)s."
-msgstr ""
-
 msgid ""
 "Net imposable de la fiche de paie et taux de prélèvement du mois. Le « "
 "cumul impôt » de la fiche est facultatif : il sert à vérifier la saisie. "
 "Un mois sans taux reprend celui du précédent, et les mois à venir sont "
 "estimés comme le dernier mois saisi."
+msgstr ""
+
+#, python-format
+msgid "Net imposable de la paie sur l'année : %(amount)s."
+msgstr ""
+
+#, python-format
+msgid "Net imposable, déclarant %(n)s"
 msgstr ""
 
 msgid "Nom"
@@ -9555,6 +9571,10 @@ msgid "dont <span class=\"amount-blur\">%(amount)s</span> à trier"
 msgstr ""
 
 msgid "dont le ticket a été importé — les autres n'apparaissent pas ici. Montants"
+msgstr ""
+
+#, python-format
+msgid "dont salaire %(salary)s et IJSS %(ijss)s"
 msgstr ""
 
 #, python-format

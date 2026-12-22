@@ -207,10 +207,25 @@ def advance_estimate(previous: "TaxResult") -> Decimal:
 
 
 @dataclass(frozen=True)
+class PersonIncome:
+    """Les revenus d'activité d'un déclarant : salaire, IJSS, abattement de 10 % et net retenu."""
+
+    salary: Decimal
+    ijss: Decimal
+    deduction: Decimal
+    net: Decimal  # salaire + IJSS - abattement
+
+    @property
+    def total(self) -> Decimal:
+        return self.salary + self.ijss
+
+
+@dataclass(frozen=True)
 class TaxResult:
     year: TaxYear
     parts: Decimal
     salaries_after_deduction: Decimal
+    persons: tuple[PersonIncome, ...]  # un par déclarant (un seul pour une personne seule)
     per_deduction: Decimal
     per_ceiling_total: Decimal
     per_unused: Decimal  # versement saisi au-delà du plafond : sans effet fiscal
@@ -355,10 +370,11 @@ def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxRes
     ijss_2 = max(household.ijss_2, ZERO) if household.couple else ZERO
     # L'abattement de 10 % porte sur le total salaire + IJSS de chaque déclarant.
     taxed_1, taxed_2 = salary_1 + ijss_1, salary_2 + ijss_2
-    salaries = (
-        taxed_1 - salary_deduction(taxed_1, year)
-        + taxed_2 - salary_deduction(taxed_2, year)
-    )
+    deduction_1, deduction_2 = salary_deduction(taxed_1, year), salary_deduction(taxed_2, year)
+    salaries = taxed_1 - deduction_1 + taxed_2 - deduction_2
+    persons = [PersonIncome(salary_1, ijss_1, deduction_1, taxed_1 - deduction_1)]
+    if household.couple:
+        persons.append(PersonIncome(salary_2, ijss_2, deduction_2, taxed_2 - deduction_2))
     gross_income = salaries + max(household.other_income, ZERO)
 
     deductible, unused = per_deduction_allowed(household)
@@ -445,6 +461,7 @@ def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxRes
         year=year,
         parts=parts,
         salaries_after_deduction=salaries,
+        persons=tuple(persons),
         per_deduction=per_deduction,
         per_ceiling_total=max(household.per_ceiling_1, ZERO)
         + (max(household.per_ceiling_2, ZERO) if household.couple else ZERO),

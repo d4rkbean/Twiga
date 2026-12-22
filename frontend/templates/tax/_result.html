@@ -55,7 +55,11 @@
       {% if py.last_entered < 12 %}
       <li>{% trans amount=py.withheld_total | eur %}Sur l'année, en estimant les mois à venir comme le dernier mois saisi : {{ amount }}.{% endtrans %}</li>
       {% endif %}
-      <li>{% trans amount=py.net_total | eur %}Net imposable de l'année : {{ amount }}.{% endtrans %}</li>
+      <li>{% trans amount=py.net_total | eur %}Net imposable de la paie sur l'année : {{ amount }}.{% endtrans %}</li>
+      {% set ijss = r.persons[person - 1].ijss if person <= r.persons | length else 0 %}
+      {% if ijss > 0 %}
+      <li>{% trans amount=ijss | eur %}IJSS imposables : {{ amount }}, non prélevées par l'employeur.{% endtrans %}</li>
+      {% endif %}
       {% if py.check %}
       {% set gap = py.check[1] - py.check[2] %}
       {% if gap | abs <= 1 %}
@@ -160,10 +164,31 @@
   <section class="card flex flex-col gap-3">
     <h2 class="text-section-title">{{ _("Le calcul") }}</h2>
     <dl class="flex flex-col divide-y divide-border text-sm">
+      {% for person in r.persons %}
+      <div class="flex flex-col gap-1 py-2">
+        <div class="flex justify-between gap-3">
+          <dt class="text-secondary">{% trans n=loop.index %}Déclarant {{ n }} : salaire et IJSS{% endtrans %}</dt>
+          <dd class="amount-blur tabular-nums text-primary">{{ person.total | eur }}</dd>
+        </div>
+        {% if person.ijss > 0 %}
+        <p class="text-xs text-secondary amount-blur">{% trans salary=person.salary | eur, ijss=person.ijss | eur %}dont salaire {{ salary }} et IJSS {{ ijss }}{% endtrans %}</p>
+        {% endif %}
+        <div class="flex justify-between gap-3">
+          <dt class="text-secondary">{{ _("Abattement de 10 %%") }}</dt>
+          <dd class="amount-blur tabular-nums text-primary">− {{ person.deduction | eur }}</dd>
+        </div>
+        <div class="flex justify-between gap-3">
+          <dt class="text-secondary">{% trans n=loop.index %}Net imposable, déclarant {{ n }}{% endtrans %}</dt>
+          <dd class="amount-blur tabular-nums font-semibold text-primary">{{ person.net | eur }}</dd>
+        </div>
+      </div>
+      {% endfor %}
+      {% if r.persons | length > 1 %}
       <div class="flex justify-between gap-3 py-2">
         <dt class="text-secondary">{{ _("Salaires après abattement de 10 %%") }}</dt>
         <dd class="amount-blur tabular-nums text-primary">{{ r.salaries_after_deduction | eur }}</dd>
       </div>
+      {% endif %}
       {% if r.per_deduction > 0 %}
       <div class="flex justify-between gap-3 py-2">
         <dt class="text-secondary">{{ _("Déduction PER") }}</dt>
