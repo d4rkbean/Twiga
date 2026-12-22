@@ -434,7 +434,7 @@ def test_the_monthly_figures_replace_the_annual_salary(clients, clean_tax_years)
     clients["editor"].post("/tax/save", data=_SAVE_FORM)
     html = page_of(clients, "viewer", "/tax?year=2025")
     # 10 mois à 3 905 puis 3 145 : les salaires annuels et le taux unique ne servent plus.
-    assert "Net imposable de l'année" in text_of(html)
+    assert "Net imposable de la paie sur l'année" in text_of(html)
 
 
 def test_the_tax_data_survives_a_backup_and_a_restore(clients, clean_tax_years):
@@ -560,3 +560,22 @@ def test_year_buttons_say_which_income_year_they_are(clients):
     body = text_of(page_of(clients, "viewer", "/tax?year=2026"))
     assert "Revenus 2025" in body and "Revenus 2026" in body
     assert "impôt payé en 2027" in body and "barème « 2027 » des textes officiels" in body
+
+
+def test_each_filer_has_their_own_total_with_ijss():
+    result = compute_tax(Household(salary_1=D(40000), salary_2=D(20000), ijss_2=D(6000)), 2026)
+    first, second = result.persons
+    assert first.total == D(40000) and first.ijss == 0
+    assert second.total == D(26000) and second.ijss == D(6000)
+    assert second.net == second.total - second.deduction
+    assert first.net + second.net == result.salaries_after_deduction
+
+
+def test_a_single_person_has_a_single_total():
+    assert len(compute_tax(Household(couple=False, salary_1=D(30000), ijss_2=D(500)), 2026).persons) == 1
+
+
+def test_the_page_shows_the_total_of_each_filer(clients):
+    body = text_of(page_of(clients, "viewer", "/tax?calc=1&year=2026&s1=40000&s2=20000&i2=6000"))
+    assert "Déclarant 1 : salaire et IJSS" in body and "Déclarant 2 : salaire et IJSS" in body
+    assert "dont salaire" in body and "Net imposable, déclarant 2" in body
