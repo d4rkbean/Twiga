@@ -153,7 +153,7 @@
         <h2 class="text-section-title">{{ _("Dons") }}</h2>
         <p class="text-xs text-secondary">{{ _("Réduction d'impôt : elle ne peut pas dépasser l'impôt dû, et l'excédent est perdu.") }}</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {{ money("d1", _("Dons d'aide aux personnes en difficulté"), _("Réduction de 75 %% jusqu'à 2 000 € de dons, puis 66 %%.")) }}
+          {{ money("d1", _("Dons d'aide aux personnes en difficulté (case 7UD)"), _("Réduction de 75 %% jusqu'au plafond de %(ceiling)s, puis 66 %%.", ceiling=tax_year.donation_high_ceiling | eur)) }}
           {{ money("d2", _("Autres dons à des organismes d'intérêt général"), _("Réduction de 66 %%, dans la limite de 20 %% du revenu imposable.")) }}
         </div>
       </section>

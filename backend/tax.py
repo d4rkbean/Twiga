@@ -75,6 +75,9 @@ class TaxYear:
     donation_income_share: Decimal
     # Vrai tant que la loi de finances n'est pas promulguée ou qu'un paramètre est estimé.
     provisional: bool
+    # La loi qui fixe ce barème et où elle en est, montrées avec le résultat.
+    law: str
+    status: str
     # Libellés des paramètres estimés (traduits à l'affichage), montrés tels quels à l'écran.
     estimated: tuple[str, ...] = field(default_factory=tuple)
 
@@ -106,12 +109,15 @@ TAX_YEARS: dict[int, TaxYear] = {
         # 1 000 € jusqu'au 13 octobre 2025, 2 000 € ensuite : on garde le plus prudent.
         donation_high_ceiling=_d(1000),
         provisional=False,
+        law=lazy_gettext("loi de finances 2026"),
+        status=lazy_gettext("en vigueur"),
     ),
-    # Revenus 2026, impôt payé en 2027 : projet de loi de finances 2027 (+2,1 %), non voté.
+    # Revenus 2026, impôt payé en 2027 : loi de finances 2027 adoptée le 18/12/2026, pas encore promulguée.
+    # L'abattement de 10 % reste estimé.
     2026: TaxYear(
         income_year=2026,
-        brackets=_brackets((11844, "0"), (30200, "0.11"), (86353, "0.30"), (185737, "0.41"), (None, "0.45")),
-        half_part_cap=_d(1845),
+        brackets=_brackets((11855, "0"), (30230, "0.11"), (86438, "0.30"), (185919, "0.41"), (None, "0.45")),
+        half_part_cap=_d(1847),
         decote_single=_d(915),
         decote_couple=_d(1513),
         deduction_min=_d(520),
@@ -128,8 +134,9 @@ TAX_YEARS: dict[int, TaxYear] = {
         donation_income_share=_d("0.20"),
         donation_high_ceiling=_d(2000),
         provisional=True,
+        law=lazy_gettext("loi de finances 2027"),
+        status=lazy_gettext("adopté, non promulgué"),
         estimated=(
-            lazy_gettext("Plafonnement du quotient familial par demi-part"),
             lazy_gettext("Plancher et plafond de l'abattement de 10 %"),
         ),
     ),
@@ -271,7 +278,7 @@ def salary_deduction(salary: Decimal, year: TaxYear) -> Decimal:
     """Abattement de 10 % : borné par un plancher et un plafond, jamais au-delà du salaire."""
     if salary <= 0:
         return ZERO
-    raw = (salary * Decimal("0.10")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    raw = _round_euro(salary * Decimal("0.10"))
     return min(salary, max(year.deduction_min, min(raw, year.deduction_max)))
 
 
@@ -359,7 +366,20 @@ def bracket_room(taxable: Decimal, parts: Decimal, base_parts: Decimal, year: Ta
     return room
 
 
+# Les montants que la déclaration demande, arrondis à l'euro avant tout calcul.
+_DECLARED = (
+    "salary_1", "salary_2", "ijss_1", "ijss_2", "ijss_withheld_1", "ijss_withheld_2", "other_income",
+    "per_payment_1", "per_payment_2", "home_help_spent", "gardening_spent", "diy_spent", "it_help_spent",
+    "childcare_spent", "donations_high", "donations_other", "other_reductions", "other_credits", "advance_credit",
+)
+
+
+def _round_declared(household: Household) -> Household:
+    return _with(household, **{name: _round_euro(getattr(household, name)) for name in _DECLARED})
+
+
 def compute_tax(household: Household, income_year: int = DEFAULT_YEAR) -> TaxResult:
+    household = _round_declared(household)
     year = tax_year(income_year)
     parts = parts_count(household.couple, household.children)
     base_parts = Decimal("2") if household.couple else Decimal("1")

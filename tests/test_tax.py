@@ -19,8 +19,8 @@ def test_the_scale_of_2025_gives_the_known_amount():
     assert result.marginal_rate == D("0.30")
 
 
-def test_the_scale_of_2026_is_indexed_by_two_point_one_percent():
-    assert compute_tax(Household(other_income=D(60000)), 2026).gross_tax == D(3994)
+def test_the_scale_of_2026_is_the_one_of_the_finance_law_for_2027():
+    assert compute_tax(Household(other_income=D(60000)), 2026).gross_tax == D(3992)
     assert tax_year(2026).provisional and not tax_year(2025).provisional
 
 
@@ -103,7 +103,7 @@ def test_the_full_ceiling_saving_and_the_room_in_the_bracket():
     assert simulation.per_remaining == D(12000)
     assert simulation.full_ceiling_saving == D(3600)
     # revenu imposable 103 500 € pour 2 parts : la tranche à 30 % commence à 60 400 €
-    assert simulation.bracket_room == D(103500) - D(30200) * 2
+    assert simulation.bracket_room == D(103500) - D(30230) * 2
 
 
 # --- salarié à domicile -----------------------------------------------------------
@@ -137,7 +137,7 @@ def test_the_plan_lists_steps_up_to_the_full_ceiling():
 
 def test_the_plan_marks_where_the_bracket_ends():
     plan = simulate(household_with_per(per_ceiling_1=D(40000), per_ceiling_2=D(40000)), 2026).per_plan
-    assert plan.bracket_room == D(103500) - D(30200) * 2
+    assert plan.bracket_room == D(103500) - D(30230) * 2
     tagged = [step for step in plan.steps if step.tag == "tranche"]
     assert tagged and tagged[0].payment == plan.bracket_room
     # jusqu'à cette limite, chaque euro économise 30 % ; au-delà, 11 %
@@ -232,15 +232,15 @@ def test_reductions_come_before_credits_and_credits_are_refunded():
 def test_other_reductions_and_credits_are_taken_as_entered():
     household = Household(other_income=D(60000), other_reductions=D(300), other_credits=D(100))
     result = compute_tax(household, 2026)
-    assert result.net_tax == D(3994) - D(300) - D(100)
-    assert simulate(household, 2026).baseline.net_tax == D(3994) - D(300) - D(100)  # saisis tels quels, hors scénario
+    assert result.net_tax == D(3992) - D(300) - D(100)
+    assert simulate(household, 2026).baseline.net_tax == D(3992) - D(300) - D(100)  # saisis tels quels, hors scénario
 
 
 def test_the_simulation_isolates_the_saving_of_donations():
     household = Household(other_income=D(60000), donations_other=D(1000))
     simulation = simulate(household, 2026)
     assert simulation.donation_saving == D(660)
-    assert simulation.baseline.net_tax == D(3994)
+    assert simulation.baseline.net_tax == D(3992)
 
 
 # --- prélèvement à la source -------------------------------------------------------
@@ -283,7 +283,7 @@ def test_the_page_calculates_from_the_address(clients):
     assert "Le calcul" in body and "Déduction PER" in body and "Tranche marginale" in body
     assert "Combien verser au PER" in body and "Plafond disponible" in body
     assert "à la rentrée" in body
-    assert "Réductions d'impôt (dons et autres)" in body and "Crédit d'impôt garde d'enfant" in body
+    assert "Réduction pour dons" in body and "Crédit d'impôt garde d'enfant" in body
 
 
 def test_the_page_survives_nonsense(clients):
@@ -579,3 +579,28 @@ def test_the_page_shows_the_total_of_each_filer(clients):
     body = text_of(page_of(clients, "viewer", "/tax?calc=1&year=2026&s1=40000&s2=20000&i2=6000"))
     assert "Déclarant 1 : salaire et IJSS" in body and "Déclarant 2 : salaire et IJSS" in body
     assert "dont salaire" in body and "Net imposable, déclarant 2" in body
+
+
+# --- cas de référence : couple, 2 enfants, dons 7UD et emploi à domicile ------------------
+
+
+def _reference(second_salary):
+    return Household(
+        couple=True, children=2, salary_1=D(45339), salary_2=D(second_salary),
+        donations_high=D(175), home_help_spent=D(3530), withheld_1=D(4244), withheld_2=D(0),
+    )
+
+
+@pytest.mark.parametrize(
+    "year, salary, taxable, gross, donation, credit, net, refund",
+    [(2025, 37529, 74581, 4968, 131, 1765, 3072, 1172), (2026, 37530, 74582, 4585, 131, 1765, 2689, 1555)],
+)
+def test_the_reference_household(year, salary, taxable, gross, donation, credit, net, refund):
+    r = compute_tax(_reference(salary), year)
+    assert (r.taxable_income, r.tax_after_decote, r.donation_reduction, r.home_help_credit, r.net_tax, -r.balance) == (
+        taxable, gross, donation, credit, net, refund)
+
+
+def test_declared_amounts_and_deductions_are_rounded_to_the_euro():
+    r = compute_tax(Household(couple=False, salary_1=D("45339.40")), 2025)
+    assert r.persons[0].salary == 45339 and r.persons[0].deduction == 4534
