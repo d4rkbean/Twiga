@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:49+0000\n"
+"POT-Creation-Date: 2026-12-22 23:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2232,7 +2232,15 @@ msgstr ""
 msgid "Banque"
 msgstr ""
 
+#, python-format
+msgid "Barème des revenus %(year)s : %(law)s, %(status)s."
+msgstr ""
+
 msgid "Barème provisoire"
+msgstr ""
+
+#, python-format
+msgid "Barème utilisé : revenus %(year)s (%(law)s, %(status)s)."
 msgstr ""
 
 msgid "Basculer entre thème clair et sombre"
@@ -3475,7 +3483,7 @@ msgstr ""
 msgid "Dons"
 msgstr ""
 
-msgid "Dons d'aide aux personnes en difficulté"
+msgid "Dons d'aide aux personnes en difficulté (case 7UD)"
 msgstr ""
 
 msgid "Dons et associations"
@@ -5458,12 +5466,6 @@ msgstr ""
 msgid "Les chiffres de la période"
 msgstr ""
 
-#, python-format
-msgid ""
-"Les chiffres des revenus %(year)s viennent du projet de loi de finances, "
-"pas encore voté. Ils seront à mettre à jour à sa promulgation."
-msgstr ""
-
 msgid ""
 "Les chiffres et les graphiques de la question choisie, pour la période et"
 " le compte retenus."
@@ -6701,9 +6703,6 @@ msgstr ""
 msgid "Plafond global de dépenses"
 msgstr ""
 
-msgid "Plafonnement du quotient familial par demi-part"
-msgstr ""
-
 msgid "Plan d'épargne retraite (PER)"
 msgstr ""
 
@@ -7302,6 +7301,9 @@ msgid ""
 "page ?"
 msgstr ""
 
+msgid "Remboursement"
+msgstr ""
+
 msgid "Remboursement Pierre..."
 msgstr ""
 
@@ -7437,6 +7439,9 @@ msgid "Reste dans les enveloppes"
 msgstr ""
 
 msgid "Reste du mois"
+msgstr ""
+
+msgid "Reste à payer"
 msgstr ""
 
 msgid "Reste à répartir"
@@ -7691,10 +7696,10 @@ msgid "Réduction de 66 %%, dans la limite de 20 %% du revenu imposable."
 msgstr ""
 
 #, python-format
-msgid "Réduction de 75 %% jusqu'à 2 000 € de dons, puis 66 %%."
+msgid "Réduction de 75 %% jusqu'au plafond de %(ceiling)s, puis 66 %%."
 msgstr ""
 
-msgid "Réductions d'impôt (dons et autres)"
+msgid "Réduction pour dons"
 msgstr ""
 
 msgid "Réel"
@@ -9452,6 +9457,9 @@ msgstr ""
 msgid "active maintenant"
 msgstr ""
 
+msgid "adopté, non promulgué"
+msgstr ""
+
 msgid "affichage aéré"
 msgstr ""
 
@@ -9630,6 +9638,9 @@ msgstr ""
 msgid "en retard"
 msgstr ""
 
+msgid "en vigueur"
+msgstr ""
+
 msgid "encore à ranger"
 msgstr ""
 
@@ -9732,6 +9743,12 @@ msgid "libellé bancaire nettoyé"
 msgstr ""
 
 msgid "logement, courses, santé"
+msgstr ""
+
+msgid "loi de finances 2026"
+msgstr ""
+
+msgid "loi de finances 2027"
 msgstr ""
 
 msgid "léger écart"

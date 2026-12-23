@@ -4,7 +4,7 @@
   <section class="card flex flex-col gap-2">
     <span class="badge badge-warning self-start">{{ _("Barème provisoire") }}</span>
     <p class="text-sm text-primary">
-      {% trans year=tax_year.income_year %}Les chiffres des revenus {{ year }} viennent du projet de loi de finances, pas encore voté. Ils seront à mettre à jour à sa promulgation.{% endtrans %}
+      {% trans year=tax_year.income_year, law=tax_year.law, status=tax_year.status %}Barème des revenus {{ year }} : {{ law }}, {{ status }}.{% endtrans %}
     </p>
     {% if tax_year.estimated %}
     <p class="text-xs text-secondary">
@@ -216,10 +216,16 @@
         <dd class="amount-blur tabular-nums text-primary">− {{ r.decote | eur }}</dd>
       </div>
       {% endif %}
-      {% if r.donation_reduction + r.other_reduction > 0 %}
+      {% if r.donation_reduction > 0 %}
       <div class="flex justify-between gap-3 py-2">
-        <dt class="text-secondary">{{ _("Réductions d'impôt (dons et autres)") }}</dt>
-        <dd class="amount-blur tabular-nums text-primary">− {{ (r.donation_reduction + r.other_reduction) | eur }}</dd>
+        <dt class="text-secondary">{{ _("Réduction pour dons") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ r.donation_reduction | eur }}</dd>
+      </div>
+      {% endif %}
+      {% if r.other_reduction > 0 %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="text-secondary">{{ _("Autres réductions d'impôt") }}</dt>
+        <dd class="amount-blur tabular-nums text-primary">− {{ r.other_reduction | eur }}</dd>
       </div>
       {% endif %}
       {% if r.home_help_credit > 0 %}
@@ -254,7 +260,12 @@
         <dd class="amount-blur tabular-nums text-primary">− {{ r.advance | eur }}</dd>
       </div>
       {% endif %}
+      <div class="flex justify-between gap-3 py-2">
+        <dt class="font-semibold text-primary">{% if r.balance < 0 %}{{ _("Remboursement") }}{% elif r.balance > 0 %}{{ _("Reste à payer") }}{% else %}{{ _("Solde nul") }}{% endif %}</dt>
+        <dd class="amount-blur tabular-nums font-semibold text-primary">{{ r.balance | abs | eur }}</dd>
+      </div>
     </dl>
+    <p class="text-xs text-secondary">{% trans year=tax_year.income_year, law=tax_year.law, status=tax_year.status %}Barème utilisé : revenus {{ year }} ({{ law }}, {{ status }}).{% endtrans %}</p>
     <p class="text-xs text-secondary">
       {% trans marginal=r.marginal_rate | percent, average=r.average_rate | percent %}Tranche marginale : {{ marginal }}. Taux moyen d'imposition : {{ average }}.{% endtrans %}
     </p>

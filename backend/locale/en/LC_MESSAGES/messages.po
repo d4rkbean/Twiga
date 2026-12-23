@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  Twiga\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:49+0000\n"
+"POT-Creation-Date: 2026-12-22 23:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -2122,8 +2122,16 @@ msgstr "Notices of the month"
 msgid "Banque"
 msgstr "Bank"
 
+#, python-format
+msgid "Barème des revenus %(year)s : %(law)s, %(status)s."
+msgstr "%(year)s income scale: %(law)s, %(status)s."
+
 msgid "Barème provisoire"
 msgstr "Provisional scale"
+
+#, python-format
+msgid "Barème utilisé : revenus %(year)s (%(law)s, %(status)s)."
+msgstr "Scale used: %(year)s income (%(law)s, %(status)s)."
 
 msgid "Basculer entre thème clair et sombre"
 msgstr "Switch between light and dark theme"
@@ -3232,8 +3240,8 @@ msgstr "Data"
 msgid "Dons"
 msgstr "Donations"
 
-msgid "Dons d'aide aux personnes en difficulté"
-msgstr "Donations to help people in difficulty"
+msgid "Dons d'aide aux personnes en difficulté (case 7UD)"
+msgstr "Donations to aid people in need (box 7UD)"
 
 msgid "Dons et associations"
 msgstr "Donations and charities"
@@ -5003,10 +5011,6 @@ msgstr "Fixed charges"
 msgid "Les chiffres de la période"
 msgstr "The figures of the period"
 
-#, python-format
-msgid "Les chiffres des revenus %(year)s viennent du projet de loi de finances, pas encore voté. Ils seront à mettre à jour à sa promulgation."
-msgstr "The figures for %(year)s income come from the finance bill, which has not been passed yet. They will need updating once it is enacted."
-
 msgid "Les chiffres et les graphiques de la question choisie, pour la période et le compte retenus."
 msgstr "The figures and charts of the chosen question, for the selected period and account."
 
@@ -6161,9 +6165,6 @@ msgstr "Ceiling still available: %(remaining)s. Paying it in full would save %(f
 msgid "Plafond global de dépenses"
 msgstr "Overall spending ceiling"
 
-msgid "Plafonnement du quotient familial par demi-part"
-msgstr "Family quotient cap per half-part"
-
 msgid "Plan d'épargne retraite (PER)"
 msgstr "Retirement savings plan (PER)"
 
@@ -6714,6 +6715,9 @@ msgstr "Reject < 70 %% (%(n)s)"
 msgid "Rejeter toutes les suggestions à moins de 70 %% de confiance sur cette page ?"
 msgstr "Reject all suggestions under 70 %% confidence on this page?"
 
+msgid "Remboursement"
+msgstr "Refund"
+
 msgid "Remboursement Pierre..."
 msgstr "Reimbursement Alex..."
 
@@ -6840,6 +6844,9 @@ msgstr "Left in the envelopes"
 
 msgid "Reste du mois"
 msgstr "Left this month"
+
+msgid "Reste à payer"
+msgstr "Still to pay"
 
 msgid "Reste à répartir"
 msgstr "Left to allocate"
@@ -7079,11 +7086,11 @@ msgid "Réduction de 66 %%, dans la limite de 20 %% du revenu imposable."
 msgstr "66%% reduction, within 20%% of taxable income."
 
 #, python-format
-msgid "Réduction de 75 %% jusqu'à 2 000 € de dons, puis 66 %%."
-msgstr "75%% reduction up to €2,000 of donations, then 66%%."
+msgid "Réduction de 75 %% jusqu'au plafond de %(ceiling)s, puis 66 %%."
+msgstr "75 %% reduction up to the %(ceiling)s ceiling, then 66 %%."
 
-msgid "Réductions d'impôt (dons et autres)"
-msgstr "Tax reductions (donations and others)"
+msgid "Réduction pour dons"
+msgstr "Donation tax reduction"
 
 msgid "Réel"
 msgstr "Actual"
@@ -8663,6 +8670,9 @@ msgstr "subscription"
 msgid "active maintenant"
 msgstr "active now"
 
+msgid "adopté, non promulgué"
+msgstr "passed, not yet enacted"
+
 msgid "affichage aéré"
 msgstr "airy display"
 
@@ -8841,6 +8851,9 @@ msgstr "up"
 msgid "en retard"
 msgstr "behind"
 
+msgid "en vigueur"
+msgstr "in force"
+
 msgid "encore à ranger"
 msgstr "still to file"
 
@@ -8944,6 +8957,12 @@ msgstr "cleaned bank label"
 
 msgid "logement, courses, santé"
 msgstr "housing, groceries, health"
+
+msgid "loi de finances 2026"
+msgstr "2026 finance act"
+
+msgid "loi de finances 2027"
+msgstr "2027 finance act"
 
 msgid "léger écart"
 msgstr "slight gap"
@@ -9524,4 +9543,19 @@ msgstr "≥ 90 %%"
 
 #~ msgid "Net imposable de l'année : %(amount)s."
 #~ msgstr "Net taxable for the year: %(amount)s."
+
+#~ msgid "Dons d'aide aux personnes en difficulté"
+#~ msgstr "Donations to help people in difficulty"
+
+#~ msgid "Les chiffres des revenus %(year)s viennent du projet de loi de finances, pas encore voté. Ils seront à mettre à jour à sa promulgation."
+#~ msgstr "The figures for %(year)s income come from the finance bill, which has not been passed yet. They will need updating once it is enacted."
+
+#~ msgid "Plafonnement du quotient familial par demi-part"
+#~ msgstr "Family quotient cap per half-part"
+
+#~ msgid "Réduction de 75 %% jusqu'à 2 000 € de dons, puis 66 %%."
+#~ msgstr "75%% reduction up to €2,000 of donations, then 66%%."
+
+#~ msgid "Réductions d'impôt (dons et autres)"
+#~ msgstr "Tax reductions (donations and others)"
 
